@@ -17,12 +17,12 @@ const sora = Sora({
 
 export const metadata: Metadata = {
   title: 'Signature Connect - Premium Internet Service Provider | Sierra Leone',
-  description: 'High-speed internet access for homes, offices, and commercial establishments. Fiber, Starlink, and PMP connectivity with nationwide coverage, prepaid and postpaid options.',
-  keywords: 'internet, ISP, Sierra Leone, fiber, Starlink, PMP, broadband, Freetown, Signature Connect, high-speed internet, prepaid, postpaid',
+  description: 'High-speed internet access for homes, offices, and commercial establishments. Fiber, Starlink, and Point to Point microwave connectivity with nationwide coverage, prepaid and postpaid options.',
+  keywords: 'internet, ISP, Sierra Leone, fiber, Starlink, Point to Point, microwave, broadband, Freetown, Signature Connect, high-speed internet, prepaid, postpaid',
   authors: [{ name: 'Signature Connect' }],
   openGraph: {
     title: 'Signature Connect - Premium Internet Service Provider',
-    description: 'High-speed internet for homes, offices, and commercial establishments through Fiber, Starlink, and PMP.',
+    description: 'High-speed internet for homes, offices, and commercial establishments through Fiber, Starlink, and Point to Point microwave.',
     type: 'website',
   },
 }
@@ -39,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${sora.variable}`}>
+    <html lang="en" className={`${outfit.variable} ${sora.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         <Analytics />

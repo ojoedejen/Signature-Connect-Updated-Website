@@ -9,7 +9,8 @@ import TopBanner from '@/components/top-banner'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { CheckCircle } from 'lucide-react'
+import { CheckCircle, MapPin } from 'lucide-react'
+import { contacts, payment, site } from '@/lib/site-data'
 
 function PaymentContent() {
   const searchParams = useSearchParams()
@@ -48,7 +49,7 @@ Address: ${formData.address}
 Contact Number: ${formData.contactNumber}
 Payment Reference: ${formData.paymentReference}
 Purpose of Payment: ${formData.purposeOfPayment}`
-    window.open(`https://wa.me/23276340991?text=${encodeURIComponent(message)}`, '_blank')
+    window.open(`${contacts.installations.whatsapp.href}?text=${encodeURIComponent(message)}`, '_blank')
     setIsSubmitted(true)
     setIsSubmitting(false)
   }
@@ -121,8 +122,8 @@ Purpose of Payment: ${formData.purposeOfPayment}`
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 items-center">
                   <img
-                    src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/8f4ee178c_image.png"
-                    alt="Vult.me QR"
+                    src={payment.qrImage}
+                    alt={payment.qrAlt}
                     className="rounded-lg w-full"
                   />
                   <div className="grid grid-cols-2 gap-4">
@@ -140,17 +141,38 @@ Purpose of Payment: ${formData.purposeOfPayment}`
                 </div>
                 <div className="p-5 bg-[#f0eefb] rounded-lg mt-8 border border-[#e8e5f5] text-center">
                   <h3 className="font-bold font-serif text-[#0f0d1e] mb-1">
-                    Pay online with Orange or Afrimoney
+                    Pay online with Orange Money or Afrimoney
                   </h3>
                   <p className="font-sans text-sm text-[#6d6888] mb-3">
                     Dial the code below from your mobile to complete payment.
                   </p>
                   <a
-                    href="tel:*715*901%23"
+                    href={payment.ussdHref}
                     className="inline-flex items-center justify-center min-h-[44px] text-3xl sm:text-4xl font-bold font-serif text-[#7454EC] tracking-wide hover:underline"
                   >
-                    *715*901#
+                    {payment.ussd}
                   </a>
+                </div>
+
+                <div className="p-5 bg-[#f8f7ff] rounded-lg mt-5 border border-[#e8e5f5]">
+                  <h3 className="font-bold font-serif text-[#0f0d1e] mb-2">Visit or call us</h3>
+                  <p className="font-sans text-sm text-[#6d6888] flex items-start gap-2 leading-relaxed">
+                    <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[#7454EC]" aria-hidden="true" />
+                    <span>
+                      {site.address.line1}, {site.address.line2}, {site.address.line3}
+                    </span>
+                  </p>
+                  <p className="font-sans text-sm text-[#6d6888] mt-2">
+                    <a
+                      href={contacts.installations.whatsapp.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#7454EC] font-semibold hover:underline"
+                    >
+                      WhatsApp {contacts.installations.whatsapp.phone}
+                    </a>{' '}
+                    (new installations and enquiries only).
+                  </p>
                 </div>
 
                 <div className="p-5 bg-[#f8f7ff] rounded-lg mt-5 border border-[#e8e5f5]">

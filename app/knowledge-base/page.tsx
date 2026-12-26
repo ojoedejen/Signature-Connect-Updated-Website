@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import TopBanner from '@/components/top-banner'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
@@ -7,8 +8,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { contacts, telHref } from '@/lib/site-data'
 
-const guides = [
+const guides: { title: string; content: ReactNode }[] = [
   {
     title: 'How to Check Your WiFi Signal Strength',
     content:
@@ -16,8 +18,29 @@ const guides = [
   },
   {
     title: 'Troubleshooting Slow Internet Speeds',
-    content:
-      'If your internet is slow: 1. Restart your router by unplugging it for 30 seconds. 2. Move closer to your WiFi router. 3. Disconnect unused devices. 4. Check for outages on our Network Status page. 5. If the problem persists, contact our 24/7 support at +232 72568290.',
+    content: (
+      <>
+        If your internet is slow: 1. Restart your router by unplugging it for 30 seconds. 2. Move
+        closer to your WiFi router. 3. Disconnect unused devices. 4. Check for outages on our
+        Network Status page. 5. If the problem persists, contact our support team on{' '}
+        <a
+          href={telHref(contacts.installations.phones[0])}
+          className="font-semibold text-[#7454EC] underline underline-offset-4"
+        >
+          {contacts.installations.phones[0]}
+        </a>{' '}
+        or WhatsApp{' '}
+        <a
+          href={contacts.installations.whatsapp.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[#7454EC] underline underline-offset-4"
+        >
+          {contacts.installations.whatsapp.phone}
+        </a>
+        .
+      </>
+    ),
   },
   {
     title: 'Understanding Your Monthly Bill',

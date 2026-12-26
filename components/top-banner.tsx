@@ -1,17 +1,36 @@
-"use client"
-
-import { Phone } from 'lucide-react'
+import { Sparkles } from 'lucide-react'
+import { contacts, site, telHref } from '@/lib/site-data'
 
 export default function TopBanner() {
+  const festive = site.season.festive
+
   return (
-    <div className="bg-[#FFB547] text-[#0f0d1e] py-2 sm:py-3 px-2 sm:px-4">
-      <div className="max-w-7xl mx-auto text-center">
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-xs sm:text-sm font-bold font-serif uppercase tracking-wider">
-          <div className="flex items-center gap-1 sm:gap-2">
-            <Phone className="w-3 h-3 sm:w-4 sm:h-4" />
-            <span>Call +232 72568290 &nbsp;|&nbsp; WhatsApp inquiries only: +232 7634 0991</span>
-          </div>
-        </div>
+    <div className={festive ? 'bg-crimson text-white' : 'bg-amber text-ink'}>
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-x-4 gap-y-1 px-3 py-2 text-center text-xs font-semibold sm:flex-row sm:text-sm">
+        {festive && (
+          <span className="inline-flex items-center gap-1.5 font-serif uppercase tracking-[0.14em]">
+            <Sparkles className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
+            {site.season.greeting}
+          </span>
+        )}
+        {festive && <span className="hidden h-3 w-px bg-white/40 sm:block" aria-hidden="true" />}
+        <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <a
+            href={contacts.installations.whatsapp.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:underline"
+          >
+            WhatsApp {contacts.installations.whatsapp.phone}
+          </a>
+          <span aria-hidden="true">&middot;</span>
+          <a
+            href={telHref(contacts.installations.phones[0])}
+            className="underline-offset-4 hover:underline"
+          >
+            Call {contacts.installations.phones[0]}
+          </a>
+        </span>
       </div>
     </div>
   )

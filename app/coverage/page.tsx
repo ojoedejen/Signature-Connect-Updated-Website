@@ -26,7 +26,7 @@ export default function CoveragePage() {
         setResult({
           available: true,
           message:
-            'Great news! Signature Connect is available at your location via our Starlink (Microwave) network covering all of Sierra Leone.',
+            'Great news! Signature Connect can connect your location over our Fiber, Starlink or Point to Point (microwave) services.',
         })
       } else {
         setResult({ available: false, message: 'Please enter a valid Sierra Leone address.' })

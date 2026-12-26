@@ -1,119 +1,137 @@
-"use client"
+import Link from 'next/link'
+import { Facebook, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
+import { contacts, payment, site, telHref } from '@/lib/site-data'
 
-import { Phone, Mail, MapPin, MessageCircle, Facebook, Twitter, Instagram, Linkedin } from 'lucide-react'
+const serviceLinks = [
+  { name: 'Fiber Internet', href: '/plans#pricing' },
+  { name: 'Starlink Internet', href: '/plans#starlink' },
+  { name: 'Point to Point (Microwave)', href: '/plans#point-to-point' },
+  { name: 'Corporate Backup', href: '/business' },
+]
+
+const supportLinks = [
+  { name: 'Support', href: '/support' },
+  { name: 'Knowledge Base', href: '/knowledge-base' },
+  { name: 'Network Status', href: '/network-status' },
+  { name: 'Payment', href: '/payment' },
+  { name: 'Coverage', href: '/coverage' },
+]
 
 export default function Footer() {
   return (
-    <footer className="premium-surface text-white py-20 sm:py-28 px-4 sm:px-6 lg:px-8 border-t border-white/10">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-14">
-          {/* Company Info */}
-          <div className="md:col-span-2 lg:col-span-1 text-center md:text-left">
+    <footer className="section border-t border-white/10 bg-ink text-white">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4">
+          <div className="text-center md:text-left">
             <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/93ce435ab_Artboard115x.png"
-              alt="Signature Connect Logo"
-              className="h-20 sm:h-32 w-auto mx-auto md:mx-0 mb-6"
+              src={site.logoUrl}
+              alt="Signature Connect"
+              className="mx-auto mb-6 h-16 w-auto sm:h-20 md:mx-0"
             />
-            <p className="text-[#bdb8d8] mb-8 font-sans leading-relaxed text-sm">
-              Signature Connect Internet Service Provider delivers high-speed internet access to homes, offices, and commercial establishments through Fiber, Starlink, and PMP, with nationwide coverage.
+            <p className="text-sm leading-relaxed text-white/70">
+              Signature Connect delivers high-speed internet to homes, offices and commercial
+              establishments through Fiber, Starlink and Point to Point microwave, with nationwide
+              coverage.
             </p>
-            <div className="flex justify-center md:justify-start gap-4">
-              <a
-                href="https://www.facebook.com/signatureconnectsl"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-11 h-11 rounded-full glass-card flex items-center justify-center hover:bg-[#FFB547] hover:text-[#0f0d1e] transition-all"
-              >
-                <Facebook className="w-5 h-5" />
-              </a>
-              <a href="#" className="w-11 h-11 rounded-full glass-card flex items-center justify-center hover:bg-[#FFB547] hover:text-[#0f0d1e] transition-all">
-                <Twitter className="w-5 h-5" />
-              </a>
-              <a href="#" className="w-11 h-11 rounded-full glass-card flex items-center justify-center hover:bg-[#FFB547] hover:text-[#0f0d1e] transition-all">
-                <Instagram className="w-5 h-5" />
-              </a>
-              <a href="#" className="w-11 h-11 rounded-full glass-card flex items-center justify-center hover:bg-[#FFB547] hover:text-[#0f0d1e] transition-all">
-                <Linkedin className="w-5 h-5" />
-              </a>
-            </div>
+            <a
+              href={site.social.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Signature Connect on Facebook"
+              className="mt-6 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 transition-colors hover:bg-amber hover:text-ink"
+            >
+              <Facebook className="h-5 w-5" aria-hidden="true" />
+            </a>
           </div>
 
-          {/* Links */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 md:col-span-2 lg:col-span-2 text-center sm:text-left">
-            <div>
-              <h4 className="text-lg font-bold font-serif mb-8 accent-text">Our Services</h4>
-              <ul className="space-y-4 text-[#bdb8d8] font-sans text-sm">
-                {['Fiber Internet', 'Starlink Internet', 'PMP Connectivity', 'In-Home WiFi', 'Business Solutions'].map((s) => (
-                  <li key={s}>
-                    <a href="#" className="inline-flex items-center min-h-[44px] hover:text-[#FFB547] transition-colors">{s}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-lg font-bold font-serif mb-8 accent-text">Customer Support</h4>
-              <ul className="space-y-4 text-[#bdb8d8] font-sans text-sm">
-                {['24/7 Support', 'Technical NOC', 'Billing Support', 'Installation Guide', 'Customer Portal'].map((s) => (
-                  <li key={s}>
-                    <a href="#" className="inline-flex items-center min-h-[44px] hover:text-[#FFB547] transition-colors">{s}</a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <nav aria-label="Services" className="text-center md:text-left">
+            <h2 className="mb-5 font-serif text-lg font-bold text-amber">Services</h2>
+            <ul className="flex flex-col">
+              {serviceLinks.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-[40px] items-center text-sm text-white/70 transition-colors hover:text-amber"
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          {/* Contact */}
-          <div className="text-center md:text-left lg:col-span-1">
-            <h4 className="text-lg font-bold font-serif mb-8 accent-text">Contact Us</h4>
-            <div className="space-y-5 text-[#bdb8d8] font-sans text-sm">
-              <a
-                href="tel:+23272568290"
-                className="flex items-center justify-center md:justify-start glass-card p-4 rounded-xl gap-3 hover:bg-white/10 transition-colors"
-              >
-                <Phone className="w-5 h-5 text-[#9370ff]" />
-                <span>+232 72568290</span>
-              </a>
-              <a
-                href="https://wa.me/23276340991"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start justify-center md:justify-start glass-card p-4 rounded-xl gap-3 hover:bg-white/10 transition-colors"
-              >
-                <MessageCircle className="w-5 h-5 mt-0.5 text-[#9370ff]" />
-                <span className="text-xs">
-                  +232 7634 0991
-                  <br />
-                  <span className="text-[#bdb8d8]">WhatsApp &mdash; inquiries only</span>
+          <nav aria-label="Support" className="text-center md:text-left">
+            <h2 className="mb-5 font-serif text-lg font-bold text-amber">Support</h2>
+            <ul className="flex flex-col">
+              {supportLinks.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-[40px] items-center text-sm text-white/70 transition-colors hover:text-amber"
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="text-center md:text-left">
+            <h2 className="mb-5 font-serif text-lg font-bold text-amber">Contact us</h2>
+            <ul className="flex flex-col gap-3 text-sm text-white/70">
+              <li>
+                <a
+                  href={contacts.installations.whatsapp.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-start gap-2 underline-offset-4 hover:text-amber hover:underline"
+                >
+                  <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {contacts.installations.whatsapp.phone}
+                    <span className="block text-xs text-white/55">WhatsApp only &mdash; new installations &amp; enquiries</span>
+                  </span>
+                </a>
+              </li>
+              {contacts.installations.phones.map((phone) => (
+                <li key={phone}>
+                  <a
+                    href={telHref(phone)}
+                    className="inline-flex items-center gap-2 underline-offset-4 hover:text-amber hover:underline"
+                  >
+                    <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{phone}</span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href={`mailto:${contacts.installations.email}`}
+                  className="inline-flex items-center gap-2 break-all underline-offset-4 hover:text-amber hover:underline"
+                >
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{contacts.installations.email}</span>
+                </a>
+              </li>
+              <li className="inline-flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {site.address.line1}, {site.address.line2}
+                  <span className="block">{site.address.line3}</span>
                 </span>
-              </a>
-              <a
-                href="mailto:info@signature-connect.com"
-                className="flex items-center justify-center md:justify-start glass-card p-4 rounded-xl gap-3 hover:bg-white/10 transition-colors"
-              >
-                <Mail className="w-5 h-5 text-[#9370ff]" />
-                <span className="break-all text-xs">info@signature-connect.com</span>
-              </a>
-              <div className="flex items-start justify-center md:justify-start glass-card p-4 rounded-xl gap-3">
-                <MapPin className="w-5 h-5 mt-1 text-[#9370ff]" />
-                <span className="text-xs">
-                  92 Regent Road, Hill Station
-                  <br />
-                  Freetown, Sierra Leone
-                </span>
-              </div>
-            </div>
+              </li>
+              <li className="text-xs text-white/55">
+                Dial {payment.ussd} to pay with {payment.providers}.
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-16 sm:mt-20 pt-10 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-[#bdb8d8] text-xs font-sans text-center md:text-left">
-            &copy; 2025 Signature Connect. All rights reserved.
+        <div className="mt-14 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-8 text-xs text-white/55 sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} Signature Connect. All rights reserved.</p>
+          <p>
+            {site.address.line1}, {site.address.line2}, {site.address.line3}
           </p>
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-xs text-[#bdb8d8] font-sans">
-            <a href="#" className="inline-flex items-center min-h-[44px] hover:text-[#FFB547]">Terms of Service</a>
-            <a href="#" className="inline-flex items-center min-h-[44px] hover:text-[#FFB547]">Privacy Policy</a>
-            <a href="#" className="inline-flex items-center min-h-[44px] hover:text-[#FFB547]">Fair Usage Policy</a>
-          </div>
         </div>
       </div>
     </footer>

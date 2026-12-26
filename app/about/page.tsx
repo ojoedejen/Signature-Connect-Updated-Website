@@ -1,26 +1,8 @@
-import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import TopBanner from '@/components/top-banner'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
-
-const stats = [
-  {
-    stat: '99.99%',
-    title: 'Network Uptime',
-    desc: 'Industry-leading reliability with enterprise-grade infrastructure.',
-  },
-  {
-    stat: '10 Gig',
-    title: 'Maximum Speed',
-    desc: 'Lightning-fast symmetrical speeds up to 10 Gigabit.',
-  },
-  {
-    stat: '24/7',
-    title: 'Premium Support',
-    desc: 'Round-the-clock support from certified network engineers.',
-  },
-]
+import { contacts } from '@/lib/site-data'
 
 export default function AboutPage() {
   return (
@@ -95,31 +77,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Results */}
-      <section className="py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-serif text-4xl sm:text-5xl text-center text-[#0f0d1e] font-bold mb-16">
-            Our Results in Numbers
-          </h2>
-          <div className="flex flex-col gap-8 xl:gap-10 lg:flex-row lg:justify-between">
-            {stats.map(({ stat, title, desc }) => (
-              <div
-                key={title}
-                className="w-full max-lg:max-w-2xl mx-auto lg:w-1/3 bg-white p-8 rounded-2xl border-2 border-[#7454EC] hover:-translate-y-1 transition-all duration-300"
-              >
-                <div className="flex gap-6">
-                  <div className="font-serif text-3xl font-bold text-[#7454EC]">{stat}</div>
-                  <div className="flex-1">
-                    <h4 className="text-xl text-[#0f0d1e] font-semibold mb-3 font-serif">{title}</h4>
-                    <p className="text-sm text-[#6d6888] leading-6 font-sans">{desc}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Leadership */}
       <section className="py-20 lg:py-32 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -169,10 +126,16 @@ export default function AboutPage() {
           <div className="border-2 border-[#7454EC] rounded-2xl p-12 xl:p-16 premium-surface text-center">
             <h2 className="font-serif text-4xl sm:text-5xl text-white font-bold mb-6">Ready for Premium Connectivity?</h2>
             <p className="text-[#bdb8d8] mb-12 max-w-2xl mx-auto font-sans text-lg">
-              Talk to us about fiber, Starlink, or PMP &mdash; on monthly plans with prepaid and postpaid options.
+              Talk to us about Fiber, Starlink or Point to Point &mdash; on monthly plans with prepaid and postpaid options.
             </p>
             <Button asChild className="btn-signature-primary px-10 py-5 text-lg font-serif font-bold rounded-xl">
-              <Link href="/">Get Premium Quote</Link>
+              <a
+                href={contacts.installations.whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Chat on WhatsApp
+              </a>
             </Button>
           </div>
         </div>

@@ -1,30 +1,35 @@
 import TopBanner from '@/components/top-banner'
 import Header from '@/components/header'
-import HeroSection from '@/components/hero-section'
+import Hero from '@/components/home/hero'
 import TrustIndicators from '@/components/trust-indicators'
-import AboutUsSection from '@/components/about-us-section'
-import ServicesSection from '@/components/services-section'
-import BusinessConnectivity from '@/components/business-connectivity'
-import BroadbandSection from '@/components/broadband-section'
-import PricingSection from '@/components/pricing-section'
-import DiscoverMore from '@/components/discover-more'
+import ServicesOverview from '@/components/home/services-overview'
+import FiberPricing from '@/components/home/fiber-pricing'
+import StarlinkOffers from '@/components/home/starlink-offers'
+import PointToPoint from '@/components/home/point-to-point'
+import FlexibleOptions from '@/components/home/flexible-options'
+import CorporateBackup from '@/components/home/corporate-backup'
+import ContactsSection from '@/components/home/contacts'
 import FaqSection from '@/components/faq-section'
 import Footer from '@/components/footer'
+import { site } from '@/lib/site-data'
 
 export default function Home() {
   return (
-    <div className="min-h-screen">
+    <div className={site.season.festive ? 'festive min-h-screen' : 'min-h-screen'}>
       <TopBanner />
       <Header />
-      <HeroSection />
-      <TrustIndicators />
-      <AboutUsSection />
-      <ServicesSection />
-      <BusinessConnectivity />
-      <BroadbandSection />
-      <PricingSection />
-      <DiscoverMore />
-      <FaqSection />
+      <main>
+        <Hero />
+        <TrustIndicators />
+        <ServicesOverview />
+        <FiberPricing />
+        <StarlinkOffers />
+        <PointToPoint />
+        <FlexibleOptions />
+        <CorporateBackup />
+        <ContactsSection />
+        <FaqSection />
+      </main>
       <Footer />
     </div>
   )

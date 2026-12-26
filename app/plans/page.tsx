@@ -75,7 +75,7 @@ function ProductShowcase() {
               <CardContent className="flex-grow flex flex-col justify-end">
                 <Button asChild className="btn-signature-primary w-full mt-4">
                   <a
-                    href="https://wa.me/23276340991"
+                    href="https://wa.me/23276340991?text=Hi%20Signature%20Connect%2C%20I%27d%20like%20to%20order%20hardware."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center"
