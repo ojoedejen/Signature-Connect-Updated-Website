@@ -30,8 +30,7 @@ const faqItems: { question: string; answer: ReactNode }[] = [
   },
   {
     question: 'Do you offer plans for banks, mining companies and corporate clients?',
-    answer:
-      'Yes. Corporate clients, banks and mining companies can combine two service lines for backup, and pay with Orange Money or Afrimoney by dialling *715*901#.',
+    answer: `Yes. Corporate clients, banks and mining companies can combine two service lines for backup, and pay with Orange Money or Afrimoney by dialling ${payment.ussd}.`,
   },
   {
     question: 'How does the installation process work and what does it cost?',
