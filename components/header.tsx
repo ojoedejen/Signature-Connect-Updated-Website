@@ -1,99 +1,110 @@
-"use client"
+'use client'
+import Image from 'next/image'
 
 import { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { Globe, HelpCircle, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
+import { contacts, site } from '@/lib/site-data'
 
 const navLinks = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
+  { name: 'Services', path: '/services' },
   { name: 'Plans', path: '/plans' },
   { name: 'Coverage', path: '/coverage' },
-  { name: 'Speed Test', path: '/speed-test' },
-  { name: 'Network Status', path: '/network-status' },
+  { name: 'Business', path: '/business' },
+  { name: 'Pay', path: '/payment' },
+
   { name: 'Support', path: '/support' },
+  { name: 'About', path: '/about' },
 ]
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   return (
-    <header className="text-white py-2 sm:py-2.5 px-3 sm:px-4 relative" style={{ backgroundColor: '#0f0d1e' }}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between relative z-10">
-        <div className="flex items-center">
-          <Link href="/">
-            <img
-              src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/93ce435ab_Artboard115x.png"
-              alt="Signature Connect Logo"
-              className="h-12 sm:h-16 lg:h-20 w-auto hover:scale-105 transition-transform"
-            />
-          </Link>
-        </div>
+    <header className="relative bg-ink text-white">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-4">
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Signature Connect home">
+          <Image width={1024} height={466}
+            src={site.logoUrl}
+              style={{filter:"url(#signature-purple)"}}
+              loading="eager" fetchPriority="high"
+            alt="Signature Connect"
+            className="h-11 w-auto sm:h-14 lg:h-16"
+          />
+        </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6">
+        <nav aria-label="Primary" className="hidden items-center gap-5 xl:flex xl:gap-6">
           {navLinks.map((item) => (
             <Link
               key={item.name}
               href={item.path}
-              className="text-sm lg:text-base hover:text-yellow-300 transition-colors font-medium font-serif relative group inline-flex items-center min-h-[44px]"
+              className="relative inline-flex min-h-[44px] items-center font-serif text-sm font-medium text-white/90 transition-colors hover:text-lilac"
             >
               {item.name}
-              <div className="absolute bottom-0 left-0 w-full h-0.5 bg-yellow-300 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
             </Link>
           ))}
         </nav>
 
-        {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-3">
-          <button type="button" aria-label="Language" className="w-11 h-11 inline-flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
-            <Globe className="w-5 h-5 text-yellow-300" />
-          </button>
-          <button type="button" aria-label="Help" className="w-11 h-11 inline-flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors">
-            <HelpCircle className="w-5 h-5 text-yellow-300" />
-          </button>
-          <Button asChild className="bg-yellow-400 text-[#0f0d1e] hover:bg-yellow-300 rounded-full min-h-[44px] px-5 lg:px-6 font-serif font-semibold text-xs sm:text-sm">
-            <a href="https://wa.me/23276340991" target="_blank" rel="noopener noreferrer">
-              Contact Sales
+        <div className="flex items-center gap-2">
+          <Button
+            asChild
+            className="hidden min-h-[44px] rounded-full bg-lilac px-4 font-serif text-sm font-semibold text-ink hover:bg-lilac/90 sm:inline-flex lg:px-5"
+          >
+            <a
+              href={contacts.installations.whatsapp.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp us
             </a>
           </Button>
-        </div>
-
-        {/* Mobile Toggle */}
-        <div className="md:hidden">
           <button
+            type="button"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMenuOpen}
-            className="w-11 h-11 inline-flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors"
+            aria-controls="mobile-menu"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-white/10 xl:hidden"
           >
-            {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 border-t border-white/10 z-50" style={{ backgroundColor: '#0f0d1e' }}>
-          <nav className="px-3 sm:px-4 py-4 space-y-2">
-            {navLinks.map((item) => (
-              <Link
-                key={item.name}
-                href={item.path}
-                className="flex items-center min-h-[44px] text-sm hover:text-yellow-300 font-medium font-serif border-b border-white/10 hover:bg-white/5 px-2 rounded"
+        <div
+          id="mobile-menu"
+          className="absolute max-h-[75dvh] overflow-y-auto inset-x-0 top-full z-50 border-t border-white/10 bg-ink shadow-xl xl:hidden"
+        >
+          <nav aria-label="Mobile" className="mx-auto max-w-7xl px-3 py-3 sm:px-4">
+            <ul className="flex flex-col">
+              {navLinks.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    href={item.path}
+                    className="flex min-h-[44px] items-center border-b border-white/10 px-2 font-serif text-sm font-medium text-white/90 transition-colors hover:bg-white/5 hover:text-lilac"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Button
+              asChild
+              className="mt-3 min-h-[44px] w-full rounded-full bg-lilac font-serif text-sm font-semibold text-ink hover:bg-lilac/90 sm:hidden"
+            >
+              <a
+                href={contacts.installations.whatsapp.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setIsMenuOpen(false)}
               >
-                {item.name}
-              </Link>
-            ))}
-            <div className="pt-3 flex justify-end">
-              <Button asChild className="bg-yellow-400 text-[#0f0d1e] hover:bg-yellow-300 rounded-full min-h-[44px] px-5 font-serif font-semibold text-xs">
-                <a href="https://wa.me/23276340991" target="_blank" rel="noopener noreferrer">
-                  Contact Sales
-                </a>
-              </Button>
-            </div>
+                WhatsApp us
+              </a>
+            </Button>
           </nav>
         </div>
       )}

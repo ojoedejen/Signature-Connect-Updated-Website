@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import TopBanner from '@/components/top-banner'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
@@ -7,8 +8,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { payment } from '@/lib/site-data'
 
-const guides = [
+const guides: { title: string; content: ReactNode }[] = [
   {
     title: 'How to Check Your WiFi Signal Strength',
     content:
@@ -16,18 +18,22 @@ const guides = [
   },
   {
     title: 'Troubleshooting Slow Internet Speeds',
-    content:
-      'If your internet is slow: 1. Restart your router by unplugging it for 30 seconds. 2. Move closer to your WiFi router. 3. Disconnect unused devices. 4. Check for outages on our Network Status page. 5. If the problem persists, contact our 24/7 support at +232 72568290.',
+    content: (
+      <>
+        If your internet is slow: 1. Restart your router by unplugging it for 30 seconds. 2. Move
+        closer to your WiFi router. 3. Disconnect unused devices. 4. If the problem persists, <a className="underline" href="/support">contact your package support line</a>.
+      </>
+    ),
   },
   {
     title: 'Understanding Your Monthly Bill',
     content:
-      'Your monthly bill includes your plan subscription fee. Any additional charges will be clearly itemized. You can view and download your bills from the customer portal. For billing questions, contact our billing support team.',
+      'Choose prepaid or postpaid for monthly service. You can request a pause while away.',
   },
   {
     title: 'How to Make a Payment',
     content:
-      'You can pay securely online via our Vultme payment portal using a card or mobile money. Alternatively, make a manual bank transfer or mobile money payment. Find all details on our Payment page.',
+      <>Dial <a className="underline" href={payment.ussdHref}>{payment.ussd}</a> to pay with {payment.providers}.</>,
   },
   {
     title: 'Setting Up Your Router',
@@ -53,16 +59,16 @@ export default function KnowledgeBasePage() {
           <h1 className="max-w-3xl mx-auto font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-8 leading-tight">
             Knowledge <span className="accent-text">Base</span>
           </h1>
-          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-[#bdb8d8] font-sans">
+          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-white/75 font-sans">
             Browse our comprehensive guides and tutorials to get the most out of your Signature Connect service.
           </p>
         </div>
       </section>
 
       {/* Guides */}
-      <section className="py-20 lg:py-32 bg-[#f8f7ff]">
+      <section className="py-20 lg:py-32 bg-surface-alt">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-serif text-4xl text-center text-[#0f0d1e] font-bold mb-16">
+          <h2 className="font-serif text-4xl text-center text-ink font-bold mb-16">
             FAQ & Guides
           </h2>
           <Accordion type="single" collapsible className="w-full space-y-5">
@@ -70,12 +76,12 @@ export default function KnowledgeBasePage() {
               <AccordionItem
                 key={index}
                 value={`item-${index}`}
-                className="bg-white rounded-xl border border-[#e8e5f5] px-8"
+                className="bg-white rounded-xl border border-border px-8"
               >
-                <AccordionTrigger className="text-lg font-semibold text-left py-8 hover:no-underline font-serif text-[#0f0d1e] hover:text-[#7454EC]">
+                <AccordionTrigger className="text-lg font-semibold text-left py-8 hover:no-underline font-serif text-ink hover:text-brand">
                   {guide.title}
                 </AccordionTrigger>
-                <AccordionContent className="pb-8 text-[#6d6888] font-sans leading-relaxed">
+                <AccordionContent className="pb-8 text-muted-foreground font-sans leading-relaxed">
                   {guide.content}
                 </AccordionContent>
               </AccordionItem>

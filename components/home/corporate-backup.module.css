@@ -1,0 +1,15 @@
+.section {
+  background: #0f0d1e url("/corporate-services.png") center top / cover
+    no-repeat;
+}
+.content {
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: rgb(15 13 30 / 91%);
+}
+@media (min-width: 1024px) {
+  .section {
+    background-size: cover;
+    background-position: right top;
+  }
+}

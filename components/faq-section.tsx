@@ -1,27 +1,27 @@
-"use client"
-
+import type { ReactNode } from 'react'
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { contacts, payment, trial, telHref } from '@/lib/site-data'
 
-const faqItems = [
+const faqItems: { question: string; answer: ReactNode }[] = [
   {
     question: 'Who do you provide internet access to?',
     answer:
-      'Signature Connect Internet Service Provider delivers high-speed internet access to homes, offices, and commercial establishments. Residential customers can choose from our monthly plans, while businesses and office spaces can be connected over fiber, Starlink, or PMP.',
+      'Signature Connect delivers high-speed internet access to homes, offices and commercial establishments. Residential customers can choose from our monthly Fiber packages, while businesses and office spaces can be connected over Fiber, Starlink or Point to Point microwave.',
   },
   {
     question: 'Can I have a backup connection for my business?',
     answer:
-      'Yes. For businesses and office spaces we offer fiber, Starlink, and PMP connections. You can set one as the primary link and the other as a backup, ensuring uninterrupted service at all times.',
+      'Yes. Corporate backup uses two service lines: Fiber + Starlink, or Starlink + Point to Point. If one link goes down, the other keeps your business connected.',
   },
   {
     question: 'What do your offerings include?',
     answer:
-      'Competitive pricing, monthly subscription plans, a one-time installation fee, prepaid and postpaid options, and nationwide coverage across the country.',
+      `We offer a ${trial}, prepaid or postpaid options, and the option to request a pause while away.`,
   },
   {
     question: 'What is the difference between prepaid and postpaid?',
@@ -29,56 +29,88 @@ const faqItems = [
       'With prepaid you pay for your subscription up front and the service runs for that period. With postpaid you are billed at the end of the cycle for the service used. Both options are available on our monthly subscription plans.',
   },
   {
-    question: 'Do you offer plans for banks, mining companies, and corporate clients?',
-    answer:
-      'Yes. Corporate clients, banks, and mining companies are served with unlimited data plans, along with convenient online payments via Orange and Afrimoney by dialling *715*901#.',
+    question: 'Do you offer plans for banks, mining companies and corporate clients?',
+    answer: <>Yes. Corporate clients, banks and mining companies can combine two service lines for backup, and pay with Orange Money or Afrimoney by dialling <a className="underline" href={payment.ussdHref}>{payment.ussd}</a>.</>,
   },
   {
-    question: 'How does the installation process work and what is the cost?',
+    question: 'How does the installation process work and what does it cost?',
     answer:
-      'Installation is charged once as a one-time fee, which covers the router, cables, and full setup by our certified technicians. Your monthly subscription then runs separately from that one-time charge.',
+      'Our team arranges installation for you. Contact us for current installation details and pricing.',
   },
   {
     question: 'What areas do you cover?',
     answer:
-      'We provide nationwide coverage across the country via fiber, Starlink, and PMP. This includes urban centres, rural communities, and remote sites.',
+      <>Visit <a href="/coverage" className="underline">Coverage</a> to ask about service at your location.</>,
   },
   {
     question: 'What are the payment options available?',
-    answer:
-      'You can pay online via Orange and Afrimoney by dialling *715*901#, through our Vultme payment portal, or by bank transfer to Rokel Commercial Bank. Visit our payment page for detailed instructions.',
+    answer: <>You can pay with Orange Money or Afrimoney by dialling <a className="underline" href={payment.ussdHref}>{payment.ussd}</a>, or visit our Payment page for all payment options.</>,
   },
   {
     question: 'How do I get in touch?',
-    answer:
-      'Email info@signature-connect.com or call +232 72568290. For inquiries you can also reach us on WhatsApp at +232 7634 0991 (inquiries only).',
+    answer: (
+      <>
+        For new installations and enquiries, WhatsApp{' '}
+        <a
+          href={contacts.installations.whatsapp.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-brand underline underline-offset-4"
+        >
+          {contacts.installations.whatsapp.phone}
+        </a>{' '}
+        (WhatsApp only) or call{' '}
+        <a
+          href={telHref(contacts.installations.phones[0])}
+          className="font-semibold text-brand underline underline-offset-4"
+        >
+          {contacts.installations.phones[0]}
+        </a>{' '}
+        or{' '}
+        <a
+          href={telHref(contacts.installations.phones[1])}
+          className="font-semibold text-brand underline underline-offset-4"
+        >
+          {contacts.installations.phones[1]}
+        </a>
+        . Email{' '}
+        <a
+          href={`mailto:${contacts.installations.email}`}
+          className="font-semibold text-brand underline underline-offset-4"
+        >
+          {contacts.installations.email}
+        </a>
+        . Package support numbers are listed on each Fiber package card.
+      </>
+    ),
   },
 ]
 
 export default function FaqSection() {
   return (
-    <section className="section bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <div className="text-center section-head">
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold font-serif text-[#0f0d1e] mb-6">
-            Frequently Asked <span className="accent-text-light">Questions</span>
+    <section className="section bg-surface-alt">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="section-head text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">FAQ</p>
+          <h2 className="mt-4 font-serif text-3xl font-bold text-ink text-balance sm:text-4xl lg:text-5xl">
+            Frequently asked questions
           </h2>
-          <p className="text-[#6d6888] text-lg sm:text-xl max-w-2xl mx-auto font-sans">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-body sm:text-lg">
             Find answers to common questions about our services.
           </p>
         </div>
 
-        <Accordion type="single" collapsible className="w-full space-y-5">
+        <Accordion type="single" collapsible className="flex w-full flex-col gap-4">
           {faqItems.map((item, index) => (
             <AccordionItem
-              key={index}
+              key={item.question}
               value={`item-${index}`}
-              className="bg-[#f8f7ff] rounded-xl border border-[#e8e5f5] px-8 data-[state=open]:bg-white transition-colors"
+              className="rounded-xl border border-border bg-card px-5 sm:px-7"
             >
-              <AccordionTrigger className="text-left text-lg sm:text-xl font-semibold font-serif text-[#0f0d1e] hover:text-[#7454EC] py-8 hover:no-underline">
+              <AccordionTrigger className="py-5 text-left font-serif text-base font-semibold text-ink hover:text-brand hover:no-underline sm:text-lg">
                 {item.question}
               </AccordionTrigger>
-              <AccordionContent className="text-[#6d6888] font-sans pb-8 leading-relaxed text-base">
+              <AccordionContent className="pb-5 text-sm leading-relaxed text-body sm:text-base">
                 {item.answer}
               </AccordionContent>
             </AccordionItem>

@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { contacts } from '@/lib/site-data'
 import TopBanner from '@/components/top-banner'
 import Header from '@/components/header'
 import Footer from '@/components/footer'
@@ -50,8 +52,8 @@ function ProductShowcase() {
     <section className="py-20 lg:py-32 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl sm:text-5xl font-bold font-serif text-[#0f0d1e]">Our Products</h2>
-          <p className="mt-6 text-lg text-[#6d6888] font-sans">
+          <h2 className="text-4xl sm:text-5xl font-bold font-serif text-ink">Our Products</h2>
+          <p className="mt-6 text-lg text-muted-foreground font-sans">
             High-quality hardware to enhance your internet experience.
           </p>
         </div>
@@ -59,23 +61,23 @@ function ProductShowcase() {
           {products.map((product, index) => (
             <Card
               key={index}
-              className="flex flex-col border border-[#e8e5f5] hover:-translate-y-2 transition-transform duration-300"
+              className="flex flex-col border border-border"
             >
               <CardHeader>
-                <img
+                <Image width={720} height={540}
                   src={product.image}
                   alt={product.name}
                   className="object-cover rounded-t-lg w-full h-48"
                 />
-                <CardTitle className="text-xl font-bold text-[#0f0d1e] font-serif mt-6">
+                <CardTitle className="text-xl font-bold text-ink font-serif mt-6">
                   {product.name}
                 </CardTitle>
-                <CardDescription className="font-sans text-[#6d6888]">{product.description}</CardDescription>
+                <CardDescription className="font-sans text-muted-foreground">{product.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow flex flex-col justify-end">
                 <Button asChild className="btn-signature-primary w-full mt-4">
                   <a
-                    href="https://wa.me/23276340991"
+                    href={contacts.installations.whatsapp.href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-center"
@@ -105,7 +107,7 @@ export default function PlansPage() {
           <h1 className="max-w-3xl mx-auto font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-8 leading-tight">
             Find Your <span className="accent-text">Perfect Plan</span>
           </h1>
-          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-[#bdb8d8] font-sans">
+          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-white/75 font-sans">
             Whether for home, business, or enterprise, we have a premium connectivity solution tailored to your needs.
           </p>
         </div>

@@ -1,29 +1,38 @@
-"use client"
-
+import Image from 'next/image'
 const partnerLogos = [
-  { src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/baf5f44fd_image.png', alt: 'ZOODLABS' },
-  { src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/4c15af5fb_image.png', alt: 'Metro' },
-  { src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/2e8a6cf68_image.png', alt: 'Limkokwing University' },
-  { src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/4a08edf33_image.png', alt: 'International Monetary Fund' },
+  {
+    src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/baf5f44fd_image.png',
+    alt: 'ZOODLABS',
+  },
+  {
+    src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/4c15af5fb_image.png',
+    alt: 'Metro',
+  },
+  {
+    src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/2e8a6cf68_image.png',
+    alt: 'Limkokwing University',
+  },
+  {
+    src: 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/689536d778d0bd14e66d561d/4a08edf33_image.png',
+    alt: 'International Monetary Fund',
+  },
 ]
 
 export default function TrustIndicators() {
   return (
-    <section className="bg-white py-14 sm:py-16 px-4 sm:px-6 lg:px-8 border-b border-[#e8e5f5]">
-      <div className="max-w-7xl mx-auto">
-        <h3 className="text-center text-xl sm:text-2xl font-semibold font-serif text-[#0f0d1e] mb-12">
-          Trusted by Leading Organizations
-        </h3>
-        <div className="flex flex-wrap items-center justify-center gap-12 md:gap-16 lg:gap-20">
-          {partnerLogos.map((logo, index) => (
-            <div
-              key={index}
-              className="h-16 sm:h-20 lg:h-24 flex items-center justify-center grayscale hover:grayscale-0 transition-all duration-300 opacity-70 hover:opacity-100"
-            >
-              <img
+    <section className="border-b border-border bg-white py-10 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 className="text-center font-serif text-sm font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Trusted by leading organisations
+        </h2>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-8 sm:gap-12 lg:gap-16">
+          {partnerLogos.map((logo) => (
+            <div key={logo.alt} className="flex h-12 items-center justify-center sm:h-16">
+              <Image width={200} height={64}
                 src={logo.src}
                 alt={logo.alt}
-                className="max-h-full w-auto object-contain"
+                className="h-full w-auto max-w-40 object-contain opacity-75 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0"
+                loading="lazy"
               />
             </div>
           ))}

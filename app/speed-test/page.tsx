@@ -14,14 +14,14 @@ export default function SpeedTestPage() {
           <h1 className="max-w-3xl mx-auto font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-8 leading-tight">
             Internet <span className="accent-text">Speed Test</span>
           </h1>
-          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-[#bdb8d8] font-sans">
+          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-white/75 font-sans">
             Check your internet speed directly from your browser to see how fast your connection is right now.
           </p>
         </div>
       </section>
 
       {/* Speed Test Widget */}
-      <section className="py-20 lg:py-32 bg-[#f8f7ff] flex justify-center">
+      <section className="py-20 lg:py-32 bg-surface-alt flex justify-center">
         <div className="w-full max-w-4xl mx-auto px-4">
           <iframe
             width="100%"
@@ -37,7 +37,7 @@ export default function SpeedTestPage() {
       {/* Tips Section */}
       <section className="py-20 lg:py-32 bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2 className="font-serif text-4xl text-center text-[#0f0d1e] font-bold mb-16">
+          <h2 className="font-serif text-4xl text-center text-ink font-bold mb-16">
             Tips for Accurate Results
           </h2>
           <div className="grid md:grid-cols-2 gap-8">
@@ -59,9 +59,9 @@ export default function SpeedTestPage() {
                 desc: 'Older devices may not support the full speeds of your internet plan.',
               },
             ].map((tip, index) => (
-              <div key={index} className="bg-[#f8f7ff] p-8 rounded-xl border border-[#e8e5f5]">
-                <h3 className="font-bold font-serif text-[#0f0d1e] mb-3 text-lg">{tip.title}</h3>
-                <p className="text-[#6d6888] font-sans">{tip.desc}</p>
+              <div key={index} className="bg-surface-alt p-8 rounded-xl border border-border">
+                <h3 className="font-bold font-serif text-ink mb-3 text-lg">{tip.title}</h3>
+                <p className="text-muted-foreground font-sans">{tip.desc}</p>
               </div>
             ))}
           </div>
