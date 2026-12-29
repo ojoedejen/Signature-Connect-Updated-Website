@@ -28,7 +28,6 @@ export default function TopBanner() {
             href={telHref(contacts.installations.phones[0])}
             className="underline-offset-4 hover:underline"
           >
-            Call {contacts.installations.phones[0]}
           </a>
         </span>
       </div>
