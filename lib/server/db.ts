@@ -4,7 +4,10 @@ import { dirname } from 'node:path'
 import { Pool } from 'pg'
 
 type Value = string | number | null
-export type Query = <T = Record<string, string>>(sql: string, values?: Value[]) => Promise<T[]>
+export type Query = <T = Record<string, string>>(
+  sql: string,
+  values?: Value[],
+) => Promise<T[]>
 
 const schema = [
   `CREATE TABLE IF NOT EXISTS chats (
@@ -13,6 +16,7 @@ const schema = [
     package TEXT NOT NULL DEFAULT 'Unsure', last_at BIGINT NOT NULL,
     request TEXT NOT NULL DEFAULT '', alert TEXT, alerted_at BIGINT
   )`,
+  'CREATE TABLE IF NOT EXISTS chat_intake (chat TEXT PRIMARY KEY REFERENCES chats(id), step TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, picked INTEGER NOT NULL DEFAULT 0)',
   `CREATE INDEX IF NOT EXISTS pending_chat ON chats(last_at) WHERE alert IS NULL AND phone <> ''`,
   `CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, chat TEXT NOT NULL REFERENCES chats(id), created BIGINT NOT NULL,
@@ -33,7 +37,12 @@ const schema = [
 ]
 
 // Share connections across Next route modules and development reloads.
-type Store = { pool?: Pool; sqlite?: DatabaseSync; ready?: Promise<void>; tail: Promise<void> }
+type Store = {
+  pool?: Pool
+  sqlite?: DatabaseSync
+  ready?: Promise<void>
+  tail: Promise<void>
+}
 const root = globalThis as typeof globalThis & { signatureDB?: Store }
 const db = (root.signatureDB ??= { tail: Promise.resolve() } as Store)
 
@@ -68,12 +77,16 @@ async function setup() {
     const path = process.env.SQLITE_PATH || '.data/signature.sqlite'
     mkdirSync(dirname(path), { recursive: true })
     db.sqlite = new DatabaseSync(path)
-    db.sqlite.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;')
+    db.sqlite.exec(
+      'PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;',
+    )
     for (const sql of schema) db.sqlite.exec(sql)
   }
 }
 
-export async function transaction<T>(work: (query: Query) => Promise<T>): Promise<T> {
+export async function transaction<T>(
+  work: (query: Query) => Promise<T>,
+): Promise<T> {
   await (db.ready ??= setup().catch((error) => {
     db.ready = undefined
     throw error
@@ -82,7 +95,9 @@ export async function transaction<T>(work: (query: Query) => Promise<T>): Promis
     const client = await db.pool.connect()
     try {
       await client.query('BEGIN')
-      const result = await work(async (sql, values) => (await client.query(sql, values)).rows)
+      const result = await work(
+        async (sql, values) => (await client.query(sql, values)).rows,
+      )
       await client.query('COMMIT')
       return result
     } catch (err) {

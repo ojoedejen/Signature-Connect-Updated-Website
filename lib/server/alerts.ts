@@ -1,15 +1,29 @@
+import { metaError } from './meta-error'
 import { businessPlans, fiberPlans } from '../site-data'
 import { query, transaction, type Chat, type Query } from './db'
 
 export function recipients(plan: string) {
   const route =
     fiberPlans.find((p) => p.name === plan)?.route ??
-    (businessPlans.some((p) => p.name === plan) || plan === 'Corporate backup' ? 'CORPORATE' : 'SALES')
-  const numbers = (process.env['ROUTE_' + route] || '').split(',').map((n) => n.trim())
+    (businessPlans.some((p) => p.name === plan) || plan === 'Corporate backup'
+      ? 'CORPORATE'
+      : 'SALES')
+  const numbers = (process.env['ROUTE_' + route] || '')
+    .split(',')
+    .map((n) => n.trim())
   return numbers.every((n) => /^\d{8,15}$/.test(n)) ? [...new Set(numbers)] : []
 }
 
-export async function enqueue(q: Query, id: string, reason: 'human' | 'silence') {
+export async function enqueue(
+  q: Query,
+  id: string,
+  reason: 'human' | 'silence',
+) {
+  const consent = await q(
+    'SELECT chat FROM chat_intake WHERE chat=$1 AND confirmed=1',
+    [id],
+  )
+  if (!consent.length) return
   const now = Date.now()
   const [chat] = await q<Chat>(
     `UPDATE chats SET alert=$1,alerted_at=$2
@@ -20,12 +34,23 @@ export async function enqueue(q: Query, id: string, reason: 'human' | 'silence')
   if (!chat) return
   const numbers = recipients(chat.package)
   for (const phone of numbers.length ? numbers : ['']) {
-    await q('INSERT INTO deliveries(chat,recipient,state) VALUES($1,$2,$3)', [id, phone, 'queued'])
+    await q('INSERT INTO deliveries(chat,recipient,state) VALUES($1,$2,$3)', [
+      id,
+      phone,
+      'queued',
+    ])
   }
 }
 
 type Job = Chat & { recipient: string; attempts: number }
 export function template(job: Job, base: string) {
+  if (process.env.WHATSAPP_TEST_TEMPLATE === 'hello_world')
+    return {
+      messaging_product: 'whatsapp',
+      to: job.recipient,
+      type: 'template',
+      template: { name: 'hello_world', language: { code: 'en_US' } },
+    }
   const values = [
     job.package,
     job.name,
@@ -43,7 +68,10 @@ export function template(job: Job, base: string) {
       components: [
         {
           type: 'body',
-          parameters: values.map((value) => ({ type: 'text', text: value.replace(/\s+/g, ' ').trim() })),
+          parameters: values.map((value) => ({
+            type: 'text',
+            text: value.replace(/\s+/g, ' ').trim(),
+          })),
         },
       ],
     },
@@ -59,27 +87,74 @@ async function send(id: string, recipient: string) {
   if (!row) return
   const [chat] = await query<Chat>('SELECT * FROM chats WHERE id=$1', [id])
   const job = { ...chat, recipient, attempts: row.attempts }
-  const finish = async (state: string, reason: string | null, messageId: string | null = null) => {
+  const finish = async (
+    state: string,
+    reason: string | null,
+    messageId: string | null = null,
+  ) => {
     if (reason) console.warn('WhatsApp', state, id, reason)
     await query(
       `UPDATE deliveries SET state=$1,error=$2,message_id=$3,retry_at=$4
       WHERE chat=$5 AND recipient=$6 AND state='sending'`,
-      [state, reason, messageId, Date.now() + 60000 * 2 ** row.attempts, id, recipient],
+      [
+        state,
+        reason,
+        messageId,
+        Date.now() + 60000 * 2 ** row.attempts,
+        id,
+        recipient,
+      ],
     )
   }
-  const { WHATSAPP_TOKEN: token, WHATSAPP_PHONE_NUMBER_ID: sender, APP_URL: url } = process.env
-  if (!token || !sender || !recipient || !url || !/^https:\/\/[^/]+\/?$/.test(url))
+  const {
+    WHATSAPP_TOKEN: token,
+    WHATSAPP_PHONE_NUMBER_ID: sender,
+    APP_URL: url,
+  } = process.env
+  const localTest = process.env.WHATSAPP_TEST_TEMPLATE === 'hello_world'
+  if (localTest) {
+    let local = false
+    try {
+      const parsed = new URL(url || '')
+      local =
+        parsed.protocol === 'http:' &&
+        ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+    } catch {}
+    if (!local)
+      return finish(
+        'not sent',
+        'hello_world test mode requires a loopback APP_URL',
+      )
+    if (
+      !process.env.WHATSAPP_TEST_RECIPIENT ||
+      recipient !== process.env.WHATSAPP_TEST_RECIPIENT
+    )
+      return finish('not sent', 'Route does not match WHATSAPP_TEST_RECIPIENT')
+  }
+  if (
+    !token ||
+    !sender ||
+    !recipient ||
+    !url ||
+    (!localTest && !/^https:\/\/[^/]+\/?$/.test(url))
+  )
     return finish('not sent', 'Missing sender, route, token or HTTPS site URL')
   const version = process.env.WHATSAPP_GRAPH_VERSION || 'v25.0'
   let response: Response
   try {
-    response = await fetch(`https://graph.facebook.com/${version}/${sender}/messages`, {
-      method: 'POST',
-      redirect: 'error',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(template(job, new URL(url).origin)),
-      signal: AbortSignal.timeout(8000),
-    })
+    response = await fetch(
+      `https://graph.facebook.com/${version}/${sender}/messages`,
+      {
+        method: 'POST',
+        redirect: 'error',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(template(job, new URL(url).origin)),
+        signal: AbortSignal.timeout(8000),
+      },
+    )
   } catch {
     // Delivery may have succeeded before a timeout. Never blindly resend an uncertain send.
     return finish('review', 'No acknowledgement')
@@ -87,10 +162,16 @@ async function send(id: string, recipient: string) {
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     const transient = response.status === 429 || response.status >= 500
-    return finish(transient && row.attempts < 4 ? 'retry' : 'failed', 'Meta HTTP ' + response.status)
+    return finish(
+      transient && row.attempts < 4 ? 'retry' : 'failed',
+      'Meta HTTP ' +
+        response.status +
+        (metaError(data) ? ' ' + metaError(data) : ''),
+    )
   }
   const mid = data?.messages?.[0]?.id
-  if (!mid || typeof mid !== 'string') return finish('review', 'Missing message id')
+  if (!mid || typeof mid !== 'string')
+    return finish('review', 'Missing message id')
   await finish('accepted', null, mid)
 }
 
@@ -101,7 +182,9 @@ export async function dispatch(chat?: string) {
     chat ? [Date.now(), chat] : [Date.now()],
   )
   for (let i = 0; i < pending.length; i += 5)
-    await Promise.all(pending.slice(i, i + 5).map((job) => send(job.chat, job.recipient)))
+    await Promise.all(
+      pending.slice(i, i + 5).map((job) => send(job.chat, job.recipient)),
+    )
 }
 
 export async function sweep() {
@@ -120,7 +203,7 @@ export async function sweep() {
     for (const chat of stale) await enqueue(q, chat.id, 'silence')
     // Retry confirmed delivery failures only. A read or delivered receipt takes precedence.
     await q(`UPDATE deliveries SET state=CASE WHEN attempts<4 THEN 'retry' ELSE 'failed' END,
-        error='Delivery failed'
+        error=COALESCE(error,'Delivery failed')
       WHERE state='accepted' AND message_id IN (SELECT message_id FROM receipts WHERE status='failed')
         AND message_id NOT IN (SELECT message_id FROM receipts WHERE status IN ('read','delivered'))`)
   })

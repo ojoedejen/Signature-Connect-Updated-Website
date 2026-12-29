@@ -1,3 +1,5 @@
+import ServiceCarousel from './service-carousel'
+import styles from './corporate-backup.module.css'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -30,10 +32,13 @@ const pairings = [
 
 export default function CorporateBackup() {
   return (
-    <section id="corporate" className="section scroll-mt-4 bg-ink text-white">
+    <section
+      id="corporate"
+      className={'section scroll-mt-4 text-white ' + styles.section}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
-          <div>
+          <div className={styles.content}>
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-soft ring-1 ring-white/15">
               <Building2 className="h-6 w-6 text-lilac" aria-hidden="true" />
             </div>
@@ -44,8 +49,8 @@ export default function CorporateBackup() {
               Two service lines, so your business stays online
             </h2>
             <p className="mt-4 text-base leading-relaxed text-white/75 sm:text-lg">
-              Corporate backup pairs two service lines. If one link goes down, the other keeps your
-              office, branch or site connected.
+              Corporate backup pairs two service lines. If one link goes down,
+              the other keeps your office, branch or site connected.
             </p>
 
             <div className="mt-8">
@@ -80,22 +85,32 @@ export default function CorporateBackup() {
                 key={pairing.title}
                 className="rounded-2xl border border-white/10 bg-ink-soft p-6"
               >
-                <h3 className="font-serif text-xl font-bold">{pairing.title}</h3>
+                <h3 className="font-serif text-xl font-bold">
+                  {pairing.title}
+                </h3>
                 <div className="mt-6 flex flex-col gap-3">
                   {pairing.lines.map((line, index) => {
                     const Icon = line.icon
                     return (
                       <div key={line.name}>
                         {index > 0 && (
-                          <div className="mb-3 flex items-center gap-3" aria-hidden="true">
+                          <div
+                            className="mb-3 flex items-center gap-3"
+                            aria-hidden="true"
+                          >
                             <span className="h-px flex-1 bg-white/15" />
                             <Plus className="h-5 w-5 text-lilac" />
                             <span className="h-px flex-1 bg-white/15" />
                           </div>
                         )}
                         <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-                          <Icon className="h-5 w-5 shrink-0 text-lilac" aria-hidden="true" />
-                          <span className="font-serif text-lg font-semibold">{line.name}</span>
+                          <Icon
+                            className="h-5 w-5 shrink-0 text-lilac"
+                            aria-hidden="true"
+                          />
+                          <span className="font-serif text-lg font-semibold">
+                            {line.name}
+                          </span>
                         </div>
                       </div>
                     )
@@ -105,6 +120,7 @@ export default function CorporateBackup() {
             ))}
           </div>
         </div>
+        <ServiceCarousel />
       </div>
     </section>
   )

@@ -14,16 +14,21 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   webServer: {
-    command: 'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 34771',
+    command:
+      'node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 34771',
     url: baseURL,
     env: {
       DATABASE_URL: '',
       SQLITE_PATH: '.data/test-' + salt + '.sqlite',
       APP_URL: baseURL,
       STAFF_USERNAME: 'qa',
-      STAFF_PASSWORD_HASH: salt + ':' + scryptSync(password, salt, 64).toString('hex'),
+      STAFF_PASSWORD_HASH:
+        salt + ':' + scryptSync(password, salt, 64).toString('hex'),
       WHATSAPP_TOKEN: '',
       AI_API_KEY: '',
+      GEMINI_API_KEY: '',
+      WHATSAPP_TEST_TEMPLATE: '',
+      WHATSAPP_TEST_RECIPIENT: '',
       WHATSAPP_PHONE_NUMBER_ID: '',
       WHATSAPP_APP_SECRET: '',
       WHATSAPP_VERIFY_TOKEN: '',

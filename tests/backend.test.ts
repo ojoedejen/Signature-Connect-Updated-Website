@@ -1,4 +1,4 @@
-import { test, before, after } from 'node:test'
+import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHmac, randomBytes } from 'node:crypto'
 import { NextRequest } from 'next/server'
@@ -8,12 +8,18 @@ import { POST as cron } from '../app/api/jobs/alerts/route'
 import { GET as verify, POST as receive } from '../app/api/whatsapp/route'
 import { query } from '../lib/server/db'
 import { answer } from '../lib/server/answer'
-import { recipients, sweep } from '../lib/server/alerts'
+import { recipients, sweep, dispatch } from '../lib/server/alerts'
+import { digest } from '../lib/server/security'
 import { plans, answers } from '../lib/chat-data'
 import { contacts, starlink, payment, pointToPoint } from '../lib/site-data'
 
-const origin = 'https://example.test'
-const details = { name: 'QA\nCustomer', location: 'Test town', phone: '00000000', package: 'Nex Family' }
+let origin = 'https://example.test'
+type Profile = {
+  name: string
+  location: string
+  phone: string
+  package: string
+}
 const sends: {
   to: string
   template: { name: string; components: { parameters: { text: string }[] }[] }
@@ -27,6 +33,9 @@ before(async () => {
   delete process.env.DATABASE_URL
   delete process.env.WHATSAPP_TOKEN
   delete process.env.AI_API_KEY
+  delete process.env.GEMINI_API_KEY
+  delete process.env.WHATSAPP_TEST_TEMPLATE
+  delete process.env.WHATSAPP_TEST_RECIPIENT
   Object.assign(process.env, {
     APP_URL: origin,
     SQLITE_PATH: ':memory:',
@@ -42,17 +51,36 @@ before(async () => {
   })
   if (process.env.TEST_PG === '1') {
     const name = 'qa_' + randomBytes(5).toString('hex')
-    const admin = new Client({ connectionString: 'postgres://qa@127.0.0.1:56219/postgres' })
+    const admin = new Client({
+      connectionString: 'postgres://qa@127.0.0.1:56219/postgres',
+    })
     await admin.connect()
     await admin.query('CREATE DATABASE ' + name)
     await admin.end()
     process.env.DATABASE_URL = 'postgres://qa@127.0.0.1:56219/' + name
   }
   global.fetch = async (url, options) => {
+    if (String(url).startsWith('https://generativelanguage.googleapis.com/'))
+      return Response.json({
+        candidates: [{ content: { parts: [{ text: model }] } }],
+      })
     if (String(url).startsWith('https://api.openai.com/'))
       return Response.json({ choices: [{ message: { content: model } }] })
     assert.match(String(url), /^https:\/\/graph.facebook.com\//)
     sends.push(JSON.parse(String(options?.body)))
+    if (failure === 'invalid')
+      return Response.json(
+        {
+          error: {
+            message: 'Recipient phone number not in allowed list',
+            type: 'OAuthException',
+            code: 131030,
+            error_data: { details: 'Recipient is not verified' },
+            fbtrace_id: 'mock-trace',
+          },
+        },
+        { status: 400 },
+      )
     if (failure === 'timeout') throw Error('timeout')
     if (failure === 'busy') {
       failure = ''
@@ -65,7 +93,12 @@ after(() => {
   global.fetch = originalFetch
 })
 
-async function post(question: string, profile?: typeof details, cookie = '', handoff = false) {
+async function post(
+  question: string,
+  profile?: Profile,
+  cookie = '',
+  handoff = false,
+) {
   const response = await chat(
     new NextRequest(origin + '/api/chat', {
       method: 'POST',
@@ -73,7 +106,11 @@ async function post(question: string, profile?: typeof details, cookie = '', han
       body: JSON.stringify({ question, details: profile, handoff }),
     }),
   )
-  return { status: response.status, cookie: response.headers.get('set-cookie')?.split(';')[0] || '' }
+  return {
+    status: response.status,
+    cookie: response.headers.get('set-cookie')?.split(';')[0] || cookie,
+    data: response.status === 200 ? await response.json() : null,
+  }
 }
 
 test('approved catalogue, support and routes', () => {
@@ -91,7 +128,14 @@ test('approved catalogue, support and routes', () => {
   const corporate = ['23272568290', '23278313104']
   assert.deepEqual(
     plans.map((p) => recipients(p.name)),
-    [['23273055365'], ['23233313104'], ['23233233620'], corporate, corporate, corporate],
+    [
+      ['23273055365'],
+      ['23233313104'],
+      ['23233233620'],
+      corporate,
+      corporate,
+      corporate,
+    ],
   )
   assert.deepEqual(
     contacts.packageSupport.map((p) => p.phone.replace(/\D/g, '')),
@@ -101,7 +145,10 @@ test('approved catalogue, support and routes', () => {
     contacts.corporateSupport.map((n) => n.replace(/\D/g, '')),
     corporate,
   )
-  assert.equal(contacts.installations.whatsapp.href, 'https://wa.me/23276340991')
+  assert.equal(
+    contacts.installations.whatsapp.href,
+    'https://wa.me/23276340991',
+  )
   assert.equal(contacts.installations.email, 'info@signature-connect.com')
   assert.equal(payment.ussd, '*715*901#')
   assert.deepEqual(
@@ -121,123 +168,297 @@ test('approved catalogue, support and routes', () => {
   process.env.ROUTE_SALES = corporate.join(',')
 })
 
-test('no keys, invalid input, transcript isolation and human request', async () => {
-  assert.equal((await post('Help', { ...details, phone: 'x' })).status, 400)
-  const chat = await post('Talk to Customer Care', details)
-  assert.equal(chat.status, 200)
-  const read = async (cookie: string) =>
-    (await transcript(new NextRequest(origin + '/api/chat', { headers: { cookie } }))).json()
-  assert.equal((await read(chat.cookie)).details.phone, details.phone)
+beforeEach(async () => {
+  await query('DELETE FROM rate_limits')
+})
+async function read(cookie: string) {
+  return (
+    await transcript(
+      new NextRequest(origin + '/api/chat', { headers: { cookie } }),
+    )
+  ).json()
+}
+async function begin(plan = 'Nex Family') {
+  const first = await post('I need customer care')
+  let response = first
+  for (const text of ['QA Customer', '00000000', 'Test town', plan])
+    response = await post(text, undefined, first.cookie)
+  assert.equal(response.data.step, 'confirm')
+  return first.cookie
+}
+async function confirm(cookie: string) {
+  return post('Confirm request', undefined, cookie)
+}
+async function chatId(cookie: string) {
+  return (
+    await query('SELECT id FROM chats WHERE owner=$1', [
+      digest(cookie.split('=')[1]),
+    ])
+  )[0].id
+}
+
+test('conversational intake, validation, reload, correction and no alert before confirmation', async () => {
+  assert.equal((await post('')).status, 400)
+  const first = await post('hello')
+  assert.match(first.data.answer, /Hello/)
+  assert.equal(first.data.step, '')
   assert.equal((await read('')).messages, undefined)
-  assert.equal((await query('SELECT state FROM deliveries'))[0].state, 'not sent')
-  assert.equal(sends.length, 0)
-})
-
-test('10 minutes of silence, concurrent sweeps and single-line template', async () => {
-  process.env.WHATSAPP_TOKEN = fixture()
-  await post('Packages')
-  const { cookie } = await post('Save my details', details)
-  await post('How do I\npay?', undefined, cookie)
-  await query('UPDATE chats SET last_at=$1 WHERE alert IS NULL', [Date.now() - 590000])
-  await sweep()
-  assert.equal(sends.length, 0)
-  await query('UPDATE chats SET last_at=$1 WHERE alert IS NULL', [Date.now() - 600001])
+  const start = await post('talk to a person', undefined, first.cookie)
+  assert.equal(start.data.step, 'name')
+  assert.match(
+    (await post('QA Customer', undefined, first.cookie)).data.answer,
+    /phone/,
+  )
+  assert.equal((await read(first.cookie)).step, 'phone')
+  assert.equal((await post('x', undefined, first.cookie)).data.step, 'phone')
+  assert.equal(
+    (await post('00000000', undefined, first.cookie)).data.step,
+    'location',
+  )
+  await post('Test town', undefined, first.cookie)
+  const preview = await post('Family', undefined, first.cookie)
+  assert.match(
+    preview.data.answer,
+    /QA Customer[\s\S]*00000000[\s\S]*Test town[\s\S]*Nex Family/,
+  )
+  const id = await chatId(first.cookie)
+  await query('UPDATE chats SET last_at=$1 WHERE id=$2', [
+    Date.now() - 600001,
+    id,
+  ])
   await Promise.all([sweep(), sweep()])
+  assert.equal(
+    (await query('SELECT * FROM deliveries WHERE chat=$1', [id])).length,
+    0,
+  )
+  await post('Change location', undefined, first.cookie)
+  const changed = await post('Hill Station', undefined, first.cookie)
+  assert.equal(changed.data.step, 'confirm')
+  assert.match(changed.data.answer, /Hill Station/)
+  const result = await confirm(first.cookie)
+  assert.match(result.data.answer, /saved, but/)
+  assert.equal(
+    (await query('SELECT state FROM deliveries WHERE chat=$1', [id]))[0].state,
+    'not sent',
+  )
+  assert.equal(sends.length, 0)
+  await confirm(first.cookie)
+  assert.equal(
+    (await query('SELECT * FROM deliveries WHERE chat=$1', [id])).length,
+    1,
+  )
+  assert.equal((await read(first.cookie)).step, '')
+})
+
+test('cancel and resume never ask for an already saved detail', async () => {
+  const c = await post('customer care')
+  await post('Saved Name', undefined, c.cookie)
+  await post('Cancel', undefined, c.cookie)
+  assert.equal((await post('Pay', undefined, c.cookie)).data.step, '')
+  assert.equal(
+    (await post('customer care', undefined, c.cookie)).data.step,
+    'phone',
+  )
+})
+
+test('confirmed alert, single-line template, concurrent dispatch and no duplicate', async () => {
+  process.env.WHATSAPP_TOKEN = fixture()
+  const cookie = await begin()
+  const id = await chatId(cookie)
+  await query('UPDATE chats SET request=$1 WHERE id=$2', ['How do I\npay?', id])
+  const response = await confirm(cookie)
+  assert.match(response.data.answer, /Meta accepted/)
   assert.equal(sends.length, 1)
-  const [first] = sends
-  assert.equal(first.to, '23233313104')
-  assert.equal(first.template.name, 'new_enquiry')
-  const values = first.template.components[0].parameters.map((p) => p.text)
-  assert.deepEqual(values.slice(0, 4), ['Nex Family', 'QA Customer', '00000000', 'How do I pay?'])
+  assert.equal(sends[0].to, '23233313104')
+  assert.equal(sends[0].template.name, 'new_enquiry')
+  const values = sends[0].template.components[0].parameters.map((p) => p.text)
+  assert.deepEqual(values.slice(0, 4), [
+    'Nex Family',
+    'QA Customer',
+    '00000000',
+    'How do I pay?',
+  ])
   assert.match(values[4], /^https:\/\/example.test\/staff\?chat=/)
-  await post('Speak to an agent', undefined, cookie)
+  await Promise.all([dispatch(id), dispatch(id), sweep()])
+  await post('customer care', undefined, cookie)
   assert.equal(sends.length, 1)
 })
 
-test('one corporate event with independent retries and duplicate suppression', async () => {
+test('corporate routes retry independently; ambiguous sends require review', async () => {
+  const initial = sends.length
   failure = 'busy'
-  const { cookie } = await post('Talk to Customer Care', { ...details, package: 'Nex Business Plus' })
-  assert.equal(sends.length, 3)
+  const cookie = await begin('Nex Business Plus')
+  await confirm(cookie)
+  assert.equal(sends.length, initial + 2)
   assert.deepEqual(
     sends
-      .slice(1)
+      .slice(initial)
       .map((s) => s.to)
       .sort(),
     ['23272568290', '23278313104'],
   )
-  await post('Talk to Customer Care', undefined, cookie)
-  assert.equal(sends.length, 3)
   await query("UPDATE deliveries SET retry_at=0 WHERE state='retry'")
   await sweep()
-  assert.equal(sends.length, 4)
-  assert.equal(sends[1].to, sends[3].to)
+  assert.equal(sends.length, initial + 3)
+  await confirm(cookie)
+  assert.equal(sends.length, initial + 3)
   failure = 'timeout'
-  await post('human', details)
+  const uncertain = await begin()
+  const response = await confirm(uncertain)
   failure = ''
   await sweep()
-  assert.equal(sends.length, 5)
-  assert.equal((await query("SELECT * FROM deliveries WHERE state='review'")).length, 1)
+  assert.match(response.data.answer, /could not be confirmed/)
+  assert.equal(
+    (await query("SELECT * FROM deliveries WHERE state='review'")).length,
+    1,
+  )
 })
 
-test('scheduled job authorization, webhook verification, signature and receipt replay', async () => {
+test('local hello_world guard, verified route, exact Meta error and no false success', async () => {
+  const initial = sends.length
+  process.env.WHATSAPP_TEST_TEMPLATE = 'hello_world'
+  let cookie = await begin()
+  await confirm(cookie)
+  assert.equal(sends.length, initial)
+  origin = process.env.APP_URL = 'http://127.0.0.1:3000'
+  cookie = await begin()
+  await confirm(cookie)
+  assert.equal(sends.length, initial)
+  process.env.WHATSAPP_TEST_RECIPIENT = '23233313104'
+  failure = 'invalid'
+  cookie = await begin()
+  const response = await confirm(cookie)
+  assert.match(response.data.answer, /saved, but/)
+  const [job] = await query('SELECT error FROM deliveries WHERE chat=$1', [
+    await chatId(cookie),
+  ])
+  assert.match(job.error, /Meta HTTP 400/)
+  assert.match(job.error, /Recipient phone number not in allowed list/)
+  assert.match(job.error, /131030/)
+  assert.equal(sends.at(-1)?.template.name, 'hello_world')
+  assert.equal(sends.at(-1)?.template.components, undefined)
+  failure = ''
+  delete process.env.WHATSAPP_TEST_TEMPLATE
+  delete process.env.WHATSAPP_TEST_RECIPIENT
+  origin = process.env.APP_URL = 'https://example.test'
+})
+
+test('scheduled authorization, signed webhooks, replay and delivery failure details', async () => {
   assert.equal((await cron(new Request(origin))).status, 401)
   assert.equal(
     (
       await cron(
-        new Request(origin, { headers: { authorization: 'Bearer ' + process.env.CRON_SECRET } }),
+        new Request(origin, {
+          headers: { authorization: 'Bearer ' + process.env.CRON_SECRET },
+        }),
       )
     ).status,
     200,
   )
-  const challenge = origin + '/?hub.mode=subscribe&hub.challenge=145&hub.verify_token='
+  const challenge =
+    origin + '/?hub.mode=subscribe&hub.challenge=145&hub.verify_token='
   assert.equal(verify(new NextRequest(challenge + 'wrong')).status, 403)
   assert.equal(
-    await verify(new NextRequest(challenge + process.env.WHATSAPP_VERIFY_TOKEN)).text(),
+    await verify(
+      new NextRequest(challenge + process.env.WHATSAPP_VERIFY_TOKEN),
+    ).text(),
     '145',
   )
-  const raw = JSON.stringify({
-    entry: [{ changes: [{ value: { statuses: [{ id: 'mock-1', status: 'delivered' }] } }] }],
-  })
-  const sig =
-    'sha256=' + createHmac('sha256', process.env.WHATSAPP_APP_SECRET!).update(raw).digest('hex')
-  const call = (body: string) =>
-    receive(new NextRequest(origin, { method: 'POST', body, headers: { 'X-Hub-Signature-256': sig } }))
-  assert.equal((await call(raw + ' ')).status, 403)
-  assert.equal((await call(raw)).status, 200)
-  assert.equal((await call(raw)).status, 200)
-  assert.equal((await query('SELECT * FROM receipts')).length, 1)
-})
-
-test('failed delivery receipts retry once and late duplicate receipts are ignored', async () => {
-  const initial = sends.length
-  const raw = JSON.stringify({
-    entry: [{ changes: [{ value: { statuses: [{ id: 'mock-4', status: 'failed' }] } }] }],
-  })
-  const sig =
-    'sha256=' + createHmac('sha256', process.env.WHATSAPP_APP_SECRET!).update(raw).digest('hex')
-  const report = () =>
-    receive(
-      new NextRequest(origin, { method: 'POST', body: raw, headers: { 'X-Hub-Signature-256': sig } }),
+  async function receipt(status: string, invalid = false) {
+    const raw = JSON.stringify({
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                statuses: [
+                  {
+                    id: 'mock-1',
+                    status,
+                    errors:
+                      status === 'failed'
+                        ? [
+                            {
+                              code: 131026,
+                              message: 'Message undeliverable',
+                              error_data: { details: 'Cannot deliver' },
+                            },
+                          ]
+                        : undefined,
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+    const sig =
+      'sha256=' +
+      createHmac('sha256', process.env.WHATSAPP_APP_SECRET!)
+        .update(raw)
+        .digest('hex')
+    return receive(
+      new NextRequest(origin, {
+        method: 'POST',
+        body: raw + (invalid ? ' ' : ''),
+        headers: { 'X-Hub-Signature-256': sig },
+      }),
     )
-  await report()
-  await query('UPDATE deliveries SET retry_at=0 WHERE message_id=$1', ['mock-4'])
+  }
+  assert.equal((await receipt('failed', true)).status, 403)
+  assert.equal((await receipt('failed')).status, 200)
+  assert.equal((await receipt('failed')).status, 200)
+  assert.match(
+    (await query("SELECT error FROM deliveries WHERE message_id='mock-1'"))[0]
+      .error,
+    /131026/,
+  )
+  await query("UPDATE deliveries SET retry_at=0 WHERE message_id='mock-1'")
+  const initial = sends.length
   await sweep()
   assert.equal(sends.length, initial + 1)
-  await report()
+  await receipt('failed')
   await sweep()
   assert.equal(sends.length, initial + 1)
 })
 
-test('AI only selects confirmed text and unknown topics fall back', async () => {
-  assert.equal(await answer('How much for Nex Plus?'), answers['Nex Plus'])
+test('simple questions, contextual follow-up and bounded Gemini/OpenAI answers', async () => {
+  assert.match(await answer('How much for Nex Plus?'), /80 Mbps/)
+  assert.match(await answer('What is its speed?', 'Nex Plus'), /80 Mbps/)
+  assert.match(await answer('What is the cheapest plan?'), /700/)
+  assert.equal(await answer('Starlink speed'), answers.Unknown)
   process.env.AI_API_KEY = fixture()
   assert.equal(await answer('How do I settle a bill?'), answers.Pay)
   model = '{"keys":["not a real response"]}'
   assert.equal(await answer('Who won a match?'), answers.Unknown)
+  process.env.AI_PROVIDER = 'gemini'
+  process.env.GEMINI_API_KEY = fixture()
+  process.env.GEMINI_MODEL = 'test-model'
+  model = '{"keys":["Pause Service"]}'
+  assert.equal(await answer('I am going on holiday'), answers['Pause Service'])
+  model = '{"keys":["invented"]}'
+  assert.equal(await answer('Tell me a story'), answers.Unknown)
+  delete process.env.AI_API_KEY
+  delete process.env.GEMINI_API_KEY
+  delete process.env.AI_PROVIDER
+})
+
+test('provider errors redact configured secrets', async () => {
+  const { metaError } = await import('../lib/server/meta-error')
+  const text = metaError({
+    error: { message: 'Invalid ' + process.env.WHATSAPP_TOKEN, code: 190 },
+  })
+  assert.ok(text)
+  assert.ok(!text.includes(process.env.WHATSAPP_TOKEN!))
+  assert.match(text, /190/)
 })
 
 test('origin and rate limits', async () => {
-  assert.equal((await chat(new NextRequest(origin, { method: 'POST' }))).status, 403)
+  assert.equal(
+    (await chat(new NextRequest(origin, { method: 'POST' }))).status,
+    403,
+  )
   for (let i = 0; i < 31; i++) await post('Pay')
   assert.equal((await post('Pay')).status, 429)
 })
