@@ -23,12 +23,6 @@ export default function TopBanner() {
           >
             WhatsApp {contacts.installations.whatsapp.phone}
           </a>
-          <span aria-hidden="true">&middot;</span>
-          <a
-            href={telHref(contacts.installations.phones[0])}
-            className="underline-offset-4 hover:underline"
-          >
-          </a>
         </span>
       </div>
     </div>
