@@ -35,9 +35,9 @@ export default function CorporateBackup() {
         <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
           <div>
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-soft ring-1 ring-white/15">
-              <Building2 className="h-6 w-6 text-amber" aria-hidden="true" />
+              <Building2 className="h-6 w-6 text-lilac" aria-hidden="true" />
             </div>
-            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-amber">
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-lilac">
               Corporate backup
             </p>
             <h2 className="mt-3 font-serif text-3xl font-bold text-balance sm:text-4xl lg:text-5xl">
@@ -49,7 +49,7 @@ export default function CorporateBackup() {
             </p>
 
             <div className="mt-8">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+              <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
                 Corporate support
               </p>
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
@@ -57,7 +57,7 @@ export default function CorporateBackup() {
                   <PhoneLink
                     key={phone}
                     phone={phone}
-                    className="font-serif text-lg font-bold text-amber"
+                    className="font-serif text-lg font-bold text-lilac"
                   />
                 ))}
               </div>
@@ -65,7 +65,7 @@ export default function CorporateBackup() {
 
             <Button
               asChild
-              className="mt-8 min-h-[48px] rounded-xl bg-amber px-6 font-serif text-base font-bold text-ink hover:bg-amber/90"
+              className="mt-8 min-h-[48px] rounded-xl bg-lilac px-6 font-serif text-base font-bold text-ink hover:bg-lilac/90"
             >
               <Link href="/business">
                 Explore business connectivity
@@ -89,12 +89,12 @@ export default function CorporateBackup() {
                         {index > 0 && (
                           <div className="mb-3 flex items-center gap-3" aria-hidden="true">
                             <span className="h-px flex-1 bg-white/15" />
-                            <Plus className="h-5 w-5 text-amber" />
+                            <Plus className="h-5 w-5 text-lilac" />
                             <span className="h-px flex-1 bg-white/15" />
                           </div>
                         )}
                         <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-                          <Icon className="h-5 w-5 shrink-0 text-amber" aria-hidden="true" />
+                          <Icon className="h-5 w-5 shrink-0 text-lilac" aria-hidden="true" />
                           <span className="font-serif text-lg font-semibold">{line.name}</span>
                         </div>
                       </div>

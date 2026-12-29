@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PhoneLink } from '@/components/phone-link'
 import { Cable, Satellite, RadioTower, Plus, ArrowRight, Building2 } from 'lucide-react'
-import { contacts, payment } from '@/lib/site-data'
+import { businessPlans, contacts, payment } from '@/lib/site-data'
 
 const solutions = [
   {
@@ -97,7 +97,7 @@ export default function BusinessPage() {
               >
                 <CardHeader>
                   <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-ink">
-                    <solution.icon className="h-7 w-7 text-amber" aria-hidden="true" />
+                    <solution.icon className="h-7 w-7 text-lilac" aria-hidden="true" />
                   </div>
                   <CardTitle className="font-serif text-2xl font-bold text-ink">
                     {solution.title}
@@ -127,7 +127,7 @@ export default function BusinessPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <div>
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-amber">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-lilac">
                 <Building2 className="h-7 w-7 text-ink" aria-hidden="true" />
               </div>
               <h2 className="font-serif text-3xl font-bold text-white sm:text-4xl">
@@ -139,7 +139,7 @@ export default function BusinessPage() {
               </p>
 
               <div className="mt-8">
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
                   Corporate support
                 </p>
                 <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
@@ -147,7 +147,7 @@ export default function BusinessPage() {
                     <PhoneLink
                       key={phone}
                       phone={phone}
-                      className="font-serif text-lg font-bold text-amber"
+                      className="font-serif text-lg font-bold text-lilac"
                     />
                   ))}
                 </div>
@@ -169,12 +169,12 @@ export default function BusinessPage() {
                           {index > 0 && (
                             <div className="mb-3 flex items-center gap-3" aria-hidden="true">
                               <span className="h-px flex-1 bg-white/15" />
-                              <Plus className="h-5 w-5 text-amber" />
+                              <Plus className="h-5 w-5 text-lilac" />
                               <span className="h-px flex-1 bg-white/15" />
                             </div>
                           )}
                           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
-                            <Icon className="h-5 w-5 shrink-0 text-amber" aria-hidden="true" />
+                            <Icon className="h-5 w-5 shrink-0 text-lilac" aria-hidden="true" />
                             <span className="font-serif text-lg font-semibold text-white">
                               {line.name}
                             </span>
@@ -205,8 +205,12 @@ export default function BusinessPage() {
             <div className="rounded-2xl border border-border bg-surface-alt p-8">
               <h3 className="font-serif text-2xl font-bold text-ink">Unlimited data plans</h3>
               <p className="mt-3 leading-relaxed text-body">
-                No caps and no throttling for data-heavy operations across your branches and sites.
+                Compare monthly business packages and the support included with each plan.
               </p>
+              <ul className="mt-5 space-y-4">{businessPlans.map(plan=><li key={plan.name}>
+                <Link className="text-brand font-semibold underline" href="/plans#business-packages">{plan.name}</Link>
+                <p className="text-sm text-body">{plan.speed} · NLe {plan.price}/month</p>
+              </li>)}</ul>
             </div>
             <div className="rounded-2xl border border-border bg-surface-alt p-8">
               <h3 className="font-serif text-2xl font-bold text-ink">

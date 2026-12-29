@@ -5,11 +5,11 @@ export default function TopBanner() {
   const festive = site.season.festive
 
   return (
-    <div className={festive ? 'bg-crimson text-white' : 'bg-amber text-ink'}>
+    <div className={festive ? 'bg-crimson text-white' : 'bg-brand text-white'}>
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-x-4 gap-y-1 px-3 py-2 text-center text-xs font-semibold sm:flex-row sm:text-sm">
         {festive && (
           <span className="inline-flex items-center gap-1.5 font-serif uppercase tracking-[0.14em]">
-            <Sparkles className="h-3.5 w-3.5 text-amber" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 text-lilac" aria-hidden="true" />
             {site.season.greeting}
           </span>
         )}

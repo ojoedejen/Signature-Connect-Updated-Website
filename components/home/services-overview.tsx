@@ -1,6 +1,6 @@
 import { ArrowRight, Cable, RadioTower, Satellite } from 'lucide-react'
 import {
-  cheapestPrice,
+  businessPlans, cheapestPrice,
   fiberPlans,
   pointToPoint,
   starlink,
@@ -15,7 +15,7 @@ export default function ServicesOverview() {
       icon: Cable,
       title: 'Fiber Internet',
       description: `Fast, reliable fiber for homes and businesses, from NLe ${fiberFrom} per month.`,
-      meta: '25 Mbps to 250 Mbps packages',
+      meta: `${fiberPlans[0].speed} to ${businessPlans.at(-1)?.speed} packages`,
       href: '#pricing',
       linkLabel: 'See fiber prices',
     },
@@ -59,7 +59,7 @@ export default function ServicesOverview() {
               className="flex flex-col rounded-2xl border border-border bg-surface-alt p-6 transition-colors hover:border-brand sm:p-8"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink">
-                <Icon className="h-6 w-6 text-amber" aria-hidden="true" />
+                <Icon className="h-6 w-6 text-lilac" aria-hidden="true" />
               </div>
               <h3 className="mt-6 font-serif text-2xl font-bold text-ink">{title}</h3>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-body sm:text-base">

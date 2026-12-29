@@ -1,0 +1,83 @@
+import { createHash, randomBytes, timingSafeEqual, scrypt } from 'node:crypto'
+import { promisify } from 'node:util'
+import { isIP } from 'node:net'
+import { NextRequest } from 'next/server'
+import { query } from './db'
+
+export function equal(a: string, b?: string) {
+  if (!b || !a) return false
+  const input = Buffer.from(a)
+  const expected = Buffer.from(b)
+  return input.length === expected.length && timingSafeEqual(input, expected)
+}
+
+export const digest = (value: string) => createHash('sha256').update(value).digest('hex')
+export const token = () => randomBytes(32).toString('hex')
+export const cookieOptions = (req: NextRequest, maxAge: number) => ({
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge,
+  secure: (process.env.APP_URL || req.url).startsWith('https:'),
+})
+
+export function sameSite(req: NextRequest) {
+  const origin = req.headers.get('origin')
+  const expected = new URL(process.env.APP_URL || req.url)
+  return (
+    origin === expected.origin ||
+    (!process.env.APP_URL && origin === expected.protocol + '//' + req.headers.get('host'))
+  )
+}
+
+export async function body(req: Request, limit = 8192) {
+  const reader = req.body?.getReader()
+  const chunks: Uint8Array[] = []
+  let length = 0
+  if (!reader) return null
+  while (true) {
+    const { value, done } = await reader.read()
+    if (done) break
+    length += value.length
+    if (length > limit) {
+      await reader.cancel()
+      return null
+    }
+    chunks.push(value)
+  }
+  return Buffer.concat(chunks)
+}
+
+export async function allowed(req: Request, scope: string, max: number, seconds = 60) {
+  const header = process.env.TRUSTED_IP_HEADER
+  const address = header && req.headers.get(header)?.trim()
+  const ip = address && isIP(address) ? address : 'global'
+  const now = Date.now()
+  const end = (Math.floor(now / (seconds * 1000)) + 1) * seconds * 1000
+  const [row] = await query<{ total: number }>(
+    `INSERT INTO rate_limits(bucket,total,expires)
+    VALUES($1,1,$2) ON CONFLICT(bucket) DO UPDATE SET total=rate_limits.total+1 RETURNING total`,
+    [digest(scope + ':' + ip + ':' + end), end],
+  )
+  return row.total <= max
+}
+
+export async function staffValid(cookie?: string) {
+  if (!cookie || !process.env.STAFF_PASSWORD_HASH || !process.env.STAFF_USERNAME) return false
+  return !!(
+    await query('SELECT token FROM staff_sessions WHERE token=$1 AND expires>$2', [
+      sessionId(cookie),
+      Date.now(),
+    ])
+  ).length
+}
+
+export const sessionId = (cookie: string) =>
+  digest(cookie + ':' + process.env.STAFF_USERNAME + ':' + process.env.STAFF_PASSWORD_HASH)
+
+export async function authenticate(user: string, password: string) {
+  const [salt, hash] = (process.env.STAFF_PASSWORD_HASH || '').split(':')
+  if (!salt || !hash || !password || password.length > 256) return false
+  const actual = (await promisify(scrypt)(password, salt, 64)) as Buffer
+  return equal(actual.toString('hex'), hash) && equal(user, process.env.STAFF_USERNAME)
+}

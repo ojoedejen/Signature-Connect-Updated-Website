@@ -27,7 +27,7 @@ export default function ServicesSection() {
       icon: RadioTower,
       title: 'Point to Point (Microwave)',
       description:
-        'Microwave links for offices and sites, with equipment and a monthly subscription priced the same as Fiber.',
+        'Microwave links for offices and sites, with monthly subscriptions priced the same as Fiber.',
       price: `Equipment NLe ${pointToPoint.equipmentPrice}`,
       route: '/plans#point-to-point',
     },
@@ -53,7 +53,7 @@ export default function ServicesSection() {
               className="flex flex-col rounded-2xl border border-border bg-surface-alt p-6 sm:p-8"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink">
-                <Icon className="h-6 w-6 text-amber" aria-hidden="true" />
+                <Icon className="h-6 w-6 text-lilac" aria-hidden="true" />
               </div>
               <h3 className="mt-6 font-serif text-2xl font-bold text-ink">{title}</h3>
               <p className="mt-3 flex-1 text-sm leading-relaxed text-body sm:text-base">

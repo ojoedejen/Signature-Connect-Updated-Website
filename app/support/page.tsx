@@ -38,7 +38,7 @@ const supportCards = [
   {
     icon: Wifi,
     title: 'Network Status',
-    desc: 'Check for any outages or maintenance in your area.',
+    desc: 'Find out how to report a connection problem.',
     action: (
       <Button asChild className="btn-signature-primary w-full rounded-xl">
         <Link href="/network-status">Check Status</Link>
@@ -67,7 +67,7 @@ export default function SupportPage() {
 
       <section className="section bg-surface-alt">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             {supportCards.map(({ icon: Icon, title, desc, action }) => (
               <Card key={title} className="border border-border text-center">
                 <CardHeader>
@@ -92,19 +92,19 @@ export default function SupportPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="rounded-2xl bg-ink p-6 text-white sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink-soft ring-1 ring-white/15">
-                <MessageCircle className="h-6 w-6 text-amber" aria-hidden="true" />
+                <MessageCircle className="h-6 w-6 text-lilac" aria-hidden="true" />
               </div>
               <h3 className="mt-5 font-serif text-2xl font-bold">
                 {contacts.installations.title}
               </h3>
               <p className="mt-2 text-sm text-white/65">
-                WhatsApp only for new installations and enquiries.
+                Use WhatsApp for the number below, or call our enquiry lines.
               </p>
               <a
                 href={contacts.installations.whatsapp.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-amber px-4 font-serif text-base font-bold text-ink hover:bg-amber/90"
+                className="mt-5 inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-lilac px-4 font-serif text-base font-bold text-ink hover:bg-lilac/90"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 {contacts.installations.whatsapp.phone}
@@ -114,12 +114,12 @@ export default function SupportPage() {
                   <PhoneLink
                     key={phone}
                     phone={phone}
-                    className="font-serif text-lg font-semibold text-white hover:text-amber"
+                    className="font-serif text-lg font-semibold text-white hover:text-lilac"
                   />
                 ))}
                 <a
                   href={`mailto:${contacts.installations.email}`}
-                  className="inline-flex items-center gap-2 break-all text-sm text-white/80 hover:text-amber hover:underline"
+                  className="inline-flex items-center gap-2 break-all text-sm text-white/80 hover:text-lilac hover:underline"
                 >
                   <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {contacts.installations.email}
@@ -129,7 +129,7 @@ export default function SupportPage() {
 
             <div className="rounded-2xl border border-border bg-surface-alt p-6 sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink">
-                <Headset className="h-6 w-6 text-amber" aria-hidden="true" />
+                <Headset className="h-6 w-6 text-lilac" aria-hidden="true" />
               </div>
               <h3 className="mt-5 font-serif text-2xl font-bold text-ink">Package support</h3>
               <ul className="mt-5 flex flex-col">
@@ -150,7 +150,7 @@ export default function SupportPage() {
 
             <div className="rounded-2xl border border-border bg-surface-alt p-6 sm:p-8">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-ink">
-                <Building2 className="h-6 w-6 text-amber" aria-hidden="true" />
+                <Building2 className="h-6 w-6 text-lilac" aria-hidden="true" />
               </div>
               <h3 className="mt-5 font-serif text-2xl font-bold text-ink">Corporate support</h3>
               <ul className="mt-5 flex flex-col gap-3">

@@ -1,0 +1,63 @@
+/* Keep the full original frame. Use the empty left side for the desktop copy. */
+.banner {
+  background: url('/signature-hero.webp') center top / 100% auto no-repeat;
+  padding-top: calc(100% * 941 / 1672);
+}
+.copy {
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+.copy h1 {
+  font-size: clamp(1.8rem, 9vw, 3rem);
+}
+.intro {
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.links a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  font-family: var(--font-outfit), sans-serif;
+  font-weight: 600;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+@media (min-width: 768px) {
+  .banner {
+    aspect-ratio: 1672 / 941;
+    padding-top: 0;
+  }
+  .copy {
+    width: 55%;
+    padding: 7vw 0 0 6.5vw;
+    text-align: left;
+  }
+  .copy h1 {
+    font-size: 4.45vw;
+  }
+  .intro {
+    font-size: clamp(0.875rem, 1.45vw, 1.75rem);
+    margin-top: 1.4vw;
+  }
+  .links {
+    justify-content: flex-start;
+    margin-top: 2vw;
+  }
+  .links a {
+    padding: 0.75em 1.25em;
+    font-size: clamp(0.875rem, 1.2vw, 1.4rem);
+  }
+}

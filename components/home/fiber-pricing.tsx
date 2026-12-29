@@ -11,7 +11,7 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
   return (
     <article
       className={cn(
-        'relative flex flex-col rounded-2xl border p-6 sm:p-7',
+        'relative flex flex-col rounded-2xl border p-6 md:p-4 lg:p-7',
         popular
           ? 'border-ink bg-ink text-white'
           : 'border-border bg-card text-ink',
@@ -21,7 +21,7 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
         <span
           className={cn(
             'inline-flex rounded-full px-3 py-1 font-serif text-xs font-bold uppercase tracking-wider',
-            popular ? 'bg-amber text-ink' : 'bg-secondary text-ink',
+            popular ? 'bg-lilac text-ink' : 'bg-secondary text-ink',
           )}
         >
           {plan.badge}
@@ -35,15 +35,15 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
           popular ? 'text-white/75' : 'text-muted-foreground',
         )}
       >
-        <Zap className={cn('h-4 w-4', popular ? 'text-amber' : 'text-brand')} aria-hidden="true" />
+        <Zap className={cn('h-4 w-4', popular ? 'text-lilac' : 'text-brand')} aria-hidden="true" />
         {plan.speed}
       </p>
 
-      <p className="mt-5 flex items-baseline gap-1.5">
-        <span className={cn('text-sm font-semibold', popular ? 'text-amber' : 'text-ink')}>NLe</span>
+      <p className="mt-5 flex flex-wrap items-baseline gap-1.5">
+        <span className={cn('text-sm font-semibold', popular ? 'text-lilac' : 'text-ink')}>NLe</span>
         <span
           className={cn(
-            'font-serif text-4xl font-bold sm:text-5xl',
+            'font-serif text-4xl md:text-3xl font-bold lg:text-5xl',
             popular ? 'text-white' : 'text-brand',
           )}
         >
@@ -58,7 +58,7 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2.5 text-sm leading-snug">
             <Check
-              className={cn('mt-0.5 h-4 w-4 shrink-0', popular ? 'text-amber' : 'text-brand')}
+              className={cn('mt-0.5 h-4 w-4 shrink-0', popular ? 'text-lilac' : 'text-brand')}
               aria-hidden="true"
             />
             <span className={popular ? 'text-white/80' : 'text-body'}>{feature}</span>
@@ -76,7 +76,7 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
           <p
             className={cn(
               'text-xs font-semibold uppercase tracking-wider',
-              popular ? 'text-white/60' : 'text-muted-foreground',
+              popular ? 'text-white/70' : 'text-muted-foreground',
             )}
           >
             Package support
@@ -85,7 +85,7 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
             phone={plan.support}
             className={cn(
               'mt-1 font-serif text-base font-bold',
-              popular ? 'text-amber' : 'text-brand',
+              popular ? 'text-lilac' : 'text-brand',
             )}
           />
         </div>
@@ -96,12 +96,12 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
         className={cn(
           'mt-6 min-h-[44px] w-full rounded-xl font-serif text-base font-bold',
           popular
-            ? 'bg-amber text-ink hover:bg-amber/90'
+            ? 'bg-lilac text-ink hover:bg-lilac/90'
             : 'bg-brand text-white hover:bg-brand-hover',
         )}
       >
         <Link
-          href={`/payment?plan=${encodeURIComponent(plan.name)}&price=${encodeURIComponent(plan.price)}&speed=${encodeURIComponent(plan.speed)}`}
+          href={`/payment?plan=${encodeURIComponent(plan.name)}`}
         >
           Get started
         </Link>
@@ -113,8 +113,6 @@ function PlanCard({ plan }: { plan: FiberPlan }) {
 export default function FiberPricing() {
   return (
     <section id="pricing" className="section scroll-mt-4 bg-surface-alt">
-      {/* TODO (TBC): installation fee is not confirmed — do not add a price or
-          an installation charge to these cards until WEBSITE_UPDATE.md is updated. */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="section-head max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Fiber packages</p>
@@ -127,20 +125,18 @@ export default function FiberPricing() {
         </div>
 
         <h3 className="font-serif text-2xl font-bold text-ink">Home packages</h3>
-        <div className="mt-6 grid gap-6 md:grid-cols-3 lg:gap-8">
+        <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-8">
           {fiberPlans.map((plan) => (
             <PlanCard key={plan.name} plan={plan} />
           ))}
         </div>
 
-        <div className="mt-16 border-t border-border pt-12">
+        <div id="business-packages" className="mt-16 border-t border-border pt-12">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
             <h3 className="font-serif text-2xl font-bold text-ink">Business packages</h3>
-            <p className="text-sm text-muted-foreground">
-              For dedicated packages, request a quote.
-            </p>
+
           </div>
-          <div className="mt-6 grid gap-6 md:grid-cols-3 lg:gap-8">
+          <div className="mt-6 grid gap-4 md:grid-cols-3 lg:gap-8">
             {businessPlans.map((plan) => (
               <PlanCard key={plan.name} plan={plan} />
             ))}

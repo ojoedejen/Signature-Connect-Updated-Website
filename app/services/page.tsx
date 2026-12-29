@@ -17,7 +17,7 @@ export default function ServicesPage() {
           <h1 className="max-w-3xl mx-auto font-serif font-bold text-4xl sm:text-5xl lg:text-6xl text-white mb-8 leading-tight">
             Our Internet <span className="accent-text">Services</span>
           </h1>
-          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-[#bdb8d8] mb-12 font-sans">
+          <p className="max-w-xl mx-auto text-lg font-normal leading-7 text-white/75 mb-12 font-sans">
             Comprehensive internet solutions for homes, businesses, and institutions across Sierra Leone.
           </p>
           <Button asChild className="btn-signature-primary px-10 py-4 text-lg font-serif font-bold rounded-xl">

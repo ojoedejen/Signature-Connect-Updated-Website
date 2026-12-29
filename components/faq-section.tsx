@@ -5,7 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
-import { contacts, payment, telHref } from '@/lib/site-data'
+import { contacts, payment, trial, telHref } from '@/lib/site-data'
 
 const faqItems: { question: string; answer: ReactNode }[] = [
   {
@@ -21,7 +21,7 @@ const faqItems: { question: string; answer: ReactNode }[] = [
   {
     question: 'What do your offerings include?',
     answer:
-      'Competitive pricing, monthly subscription plans, prepaid and postpaid options, and nationwide coverage across the country.',
+      `We offer a ${trial}, prepaid or postpaid options, and the option to request a pause while away.`,
   },
   {
     question: 'What is the difference between prepaid and postpaid?',
@@ -30,7 +30,7 @@ const faqItems: { question: string; answer: ReactNode }[] = [
   },
   {
     question: 'Do you offer plans for banks, mining companies and corporate clients?',
-    answer: `Yes. Corporate clients, banks and mining companies can combine two service lines for backup, and pay with Orange Money or Afrimoney by dialling ${payment.ussd}.`,
+    answer: <>Yes. Corporate clients, banks and mining companies can combine two service lines for backup, and pay with Orange Money or Afrimoney by dialling <a className="underline" href={payment.ussdHref}>{payment.ussd}</a>.</>,
   },
   {
     question: 'How does the installation process work and what does it cost?',
@@ -40,11 +40,11 @@ const faqItems: { question: string; answer: ReactNode }[] = [
   {
     question: 'What areas do you cover?',
     answer:
-      'We provide nationwide coverage across the country via Fiber, Starlink and Point to Point microwave, including urban centres, rural communities and remote sites.',
+      <>Visit <a href="/coverage" className="underline">Coverage</a> to ask about service at your location.</>,
   },
   {
     question: 'What are the payment options available?',
-    answer: `You can pay with Orange Money or Afrimoney by dialling ${payment.ussd}, or visit our Payment page for all payment options.`,
+    answer: <>You can pay with Orange Money or Afrimoney by dialling <a className="underline" href={payment.ussdHref}>{payment.ussd}</a>, or visit our Payment page for all payment options.</>,
   },
   {
     question: 'How do I get in touch?',

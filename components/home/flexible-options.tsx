@@ -1,12 +1,9 @@
-import { CirclePause, MapPin, Wallet } from 'lucide-react'
+import { CirclePause, Gift, MapPin, Wallet } from 'lucide-react'
 import { flexibleOptions, payment, site } from '@/lib/site-data'
 
-const optionIcons = [Wallet, CirclePause]
+const optionIcons = [Gift, Wallet, CirclePause]
 
 export default function FlexibleOptions() {
-  // TODO (TBC): 3-day free trial — services covered and conditions are not
-  // confirmed. Do not publish the trial until WEBSITE_UPDATE.md confirms them.
-
   return (
     <section id="flexible-options" className="section scroll-mt-4 bg-surface-alt">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -29,7 +26,7 @@ export default function FlexibleOptions() {
                   className="flex flex-1 items-start gap-4 rounded-2xl border border-border bg-card p-6 sm:gap-5 sm:p-7"
                 >
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink">
-                    <Icon className="h-6 w-6 text-amber" aria-hidden="true" />
+                    <Icon className="h-6 w-6 text-lilac" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-serif text-xl font-bold text-ink sm:text-2xl">
@@ -51,24 +48,18 @@ export default function FlexibleOptions() {
             </p>
             <a
               href={payment.ussdHref}
-              className="mt-3 inline-flex min-h-[48px] items-center font-serif text-4xl font-bold tracking-wide text-amber hover:underline sm:text-5xl"
+              className="mt-3 inline-flex min-h-[48px] items-center font-serif text-4xl font-bold tracking-wide text-lilac hover:underline sm:text-5xl"
             >
               {payment.ussd}
             </a>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
-              <img
-                src={payment.qrImage}
-                alt={payment.qrAlt}
-                className="h-auto w-40 rounded-xl bg-white p-2 sm:w-44"
-                loading="lazy"
-              />
+            <div className="mt-8 border-t border-white/20 pt-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/60">
+                <p className="text-xs font-semibold uppercase tracking-wider text-white/70">
                   Head office
                 </p>
                 <address className="mt-2 flex items-start gap-2 not-italic text-sm leading-relaxed text-white/80">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber" aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-lilac" aria-hidden="true" />
                   <span>
                     {site.address.line1}
                     <br />
@@ -81,7 +72,7 @@ export default function FlexibleOptions() {
                   href="https://www.google.com/maps/search/?api=1&query=92+Regent+Road%2C+Hill+Station%2C+Freetown%2C+Sierra+Leone"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-amber underline-offset-4 hover:underline"
+                  className="mt-3 inline-flex min-h-[44px] items-center text-sm font-semibold text-lilac underline-offset-4 hover:underline"
                 >
                   Open in Google Maps
                 </a>

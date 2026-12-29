@@ -15,3 +15,12 @@ node_modules
 .next/
 .DS_Store
 .vercel
+
+.env
+.env.*
+!.env.example
+.data/
+*.sqlite*
+*.tsbuildinfo
+test-results/
+playwright-report/
