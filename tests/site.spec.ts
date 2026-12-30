@@ -35,6 +35,9 @@ for (const width of [360, 768, 1440])
     for (const path of routes) {
       const response = await page.goto(path, { waitUntil: 'domcontentloaded' })
       expect(response?.status()).toBe(200)
+      expect(response?.headers()['x-frame-options']).toBe('DENY')
+      expect(response?.headers()['x-content-type-options']).toBe('nosniff')
+      expect(response?.headers()['content-security-policy']).toContain("frame-ancestors 'none'")
       await page.evaluate(async () => {
         await document.fonts.ready
       })

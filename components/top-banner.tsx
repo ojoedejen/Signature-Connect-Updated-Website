@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react'
-import { contacts, site, telHref } from '@/lib/site-data'
+import { contacts, site } from '@/lib/site-data'
 
 export default function TopBanner() {
   const festive = site.season.festive
@@ -13,7 +13,12 @@ export default function TopBanner() {
             {site.season.greeting}
           </span>
         )}
-        {festive && <span className="hidden h-3 w-px bg-white/40 sm:block" aria-hidden="true" />}
+        {festive && (
+          <span
+            className="hidden h-3 w-px bg-white/40 sm:block"
+            aria-hidden="true"
+          />
+        )}
         <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
           <a
             href={contacts.installations.whatsapp.href}

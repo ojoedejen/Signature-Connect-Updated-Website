@@ -24,6 +24,17 @@ async function Conversation({ id }: { id: string }) {
     FROM deliveries d WHERE chat=$1`,
     [id],
   )
+  const phone = chat.phone.replace(/\D/g, '')
+  const related = phone
+    ? await query(
+        `SELECT id,name,package FROM chats WHERE REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone,'+',''),' ',''),'-',''),'(',''),')','')=$1 AND id<>$2 ORDER BY last_at DESC LIMIT 20`,
+        [phone, id],
+      )
+    : []
+  const interests = await query(
+    'SELECT package,kind,mentions,last_at FROM chat_interests WHERE chat=$1 ORDER BY last_at DESC',
+    [id],
+  )
   return (
     <div className="bg-card rounded-2xl p-5 space-y-4 break-words">
       <h2 className="text-2xl font-serif font-bold">
@@ -42,10 +53,44 @@ async function Conversation({ id }: { id: string }) {
             ? 'Follow-up after inactivity'
             : 'No alert triggered'}
       </p>
+      <p className="text-sm text-body">
+        This is the full saved conversation, including messages added after the
+        WhatsApp alert. Upgrade and booking enquiries are requests, not
+        confirmed service changes.
+      </p>
+      {interests.map((i) => (
+        <p key={i.package + i.kind} className="text-sm">
+          <b>{i.kind}</b> · {i.package} · {i.mentions} mention(s)
+        </p>
+      ))}
+      {!!related.length && (
+        <div>
+          <h3 className="font-semibold">
+            Other conversations using this phone number
+          </h3>
+          <p className="text-sm text-body">
+            A matching supplied number does not verify identity.
+          </p>
+          <ul>
+            {related.map((c) => (
+              <li key={c.id}>
+                <Link
+                  className="text-brand underline"
+                  href={'/staff?chat=' + c.id}
+                >
+                  {c.name || 'Visitor'} · {c.package}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {alerts.map((a) => (
         <p key={a.recipient} className="text-sm">
-          WhatsApp {a.recipient && <a href={telHref(a.recipient)}>+{a.recipient}</a>} ·{' '}
-          {a.receipt || a.state} · {a.attempts} attempt{Number(a.attempts) === 1 ? '' : 's'} {a.error}
+          WhatsApp{' '}
+          {a.recipient && <a href={telHref(a.recipient)}>+{a.recipient}</a>} ·{' '}
+          {a.receipt || a.state} · {a.attempts} attempt
+          {Number(a.attempts) === 1 ? '' : 's'} {a.error}
         </p>
       ))}
       {messages.map((m, i) => (
@@ -61,7 +106,12 @@ async function Conversation({ id }: { id: string }) {
 export default async function Staff({
   searchParams,
 }: {
-  searchParams: Promise<{ chat?: string; plan?: string; page?: string; error?: string }>
+  searchParams: Promise<{
+    chat?: string
+    plan?: string
+    page?: string
+    error?: string
+  }>
 }) {
   const params = await searchParams
   const id = typeof params.chat === 'string' ? params.chat : ''
@@ -78,7 +128,12 @@ export default async function Staff({
           <input type="hidden" name="chat" value={id} />
           <label className="block">
             Username
-            <input name="username" required autoComplete="username" className="field" />
+            <input
+              name="username"
+              required
+              autoComplete="username"
+              className="field"
+            />
           </label>
           <label className="block">
             Password
@@ -92,7 +147,9 @@ export default async function Staff({
           </label>
           {params.error && (
             <p role="alert">
-              {params.error === 'limit' ? 'Please try again in five minutes.' : 'Sign in failed.'}
+              {params.error === 'limit'
+                ? 'Please try again in five minutes.'
+                : 'Sign in failed.'}
             </p>
           )}
           <button className="action w-full">Sign in</button>
@@ -100,9 +157,18 @@ export default async function Staff({
       </main>
     )
   }
-  const filter = params.plan && packages.includes(params.plan) ? params.plan : ''
-  const page = Math.max(1, Math.min(1000000, parseInt(params.page || '1', 10) || 1))
-  const counts = await query('SELECT package,COUNT(*) AS total FROM chats GROUP BY package')
+  const filter =
+    params.plan && packages.includes(params.plan) ? params.plan : ''
+  const page = Math.max(
+    1,
+    Math.min(1000000, parseInt(params.page || '1', 10) || 1),
+  )
+  const upgradeLeads = await query(
+    `SELECT i.chat,i.package,i.mentions,i.last_at,c.name,c.phone FROM chat_interests i JOIN chats c ON c.id=i.chat WHERE i.kind='upgrade' ORDER BY i.last_at DESC LIMIT 100`,
+  )
+  const counts = await query(
+    'SELECT package,COUNT(*) AS total FROM chats GROUP BY package',
+  )
   const rows = await query<Chat>(
     `SELECT * FROM chats ${filter ? 'WHERE package=$1' : ''} ORDER BY last_at DESC LIMIT 31 OFFSET ${(page - 1) * 30}`,
     filter ? [filter] : [],
@@ -118,11 +184,48 @@ export default async function Staff({
           </button>
         </form>
       </div>
-      <nav aria-label="Package counts" className="flex flex-wrap gap-3 my-8 text-sm">
+      <section
+        aria-labelledby="upgrades-title"
+        className="my-6 rounded-2xl bg-white p-5"
+      >
+        <h2 id="upgrades-title" className="text-xl font-bold">
+          Upgrade interests
+        </h2>
+        <p className="text-sm text-body">
+          Explicit interest only. These are enquiries, not completed upgrades.
+          Contact details are supplied by visitors and are not
+          identity-verified.
+        </p>
+        {!upgradeLeads.length ? (
+          <p>No upgrade interests yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {upgradeLeads.map((i) => (
+              <li key={i.chat + i.package}>
+                <Link
+                  className="text-brand underline"
+                  href={'/staff?chat=' + i.chat}
+                >
+                  {i.name || 'Visitor'} · {i.package}
+                </Link>{' '}
+                · {i.mentions} mention(s){' '}
+                {i.phone && <a href={telHref(i.phone)}>{i.phone}</a>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <nav
+        aria-label="Package counts"
+        className="flex flex-wrap gap-3 my-8 text-sm"
+      >
         {['', ...packages].map((name) => (
           <Link
             key={name}
-            className={'rounded-lg p-3 ' + (filter === name ? 'bg-brand text-white' : 'bg-white')}
+            className={
+              'rounded-lg p-3 ' +
+              (filter === name ? 'bg-brand text-white' : 'bg-white')
+            }
             href={'/staff?plan=' + encodeURIComponent(name)}
           >
             {name || 'All'} (
@@ -134,20 +237,31 @@ export default async function Staff({
         ))}
       </nav>
       <div className="grid gap-6 items-start md:grid-cols-[1fr_1.4fr]">
-        <div className={'space-y-2 min-w-0 ' + (id ? 'order-last md:order-first' : '')}>
+        <div
+          className={
+            'space-y-2 min-w-0 ' + (id ? 'order-last md:order-first' : '')
+          }
+        >
           {!rows.length && <p>No conversations yet.</p>}
           {rows.slice(0, 30).map((c) => (
             <Link
               key={c.id}
               href={href + page + '&chat=' + c.id}
               className={
-                'block bg-white p-4 rounded-xl break-words ' + (id === c.id ? 'ring-2 ring-brand' : '')
+                'block bg-white p-4 rounded-xl break-words ' +
+                (id === c.id ? 'ring-2 ring-brand' : '')
               }
             >
               <b>{c.name || 'Visitor'}</b> · {c.package}
               <p className="text-sm mt-2 text-body">
-                {new Date(Number(c.last_at)).toLocaleString('en-GB', { timeZone: 'Africa/Freetown' })}
-                {c.alert === 'human' ? ' · Human requested' : c.alert ? ' · Follow-up' : ''}
+                {new Date(Number(c.last_at)).toLocaleString('en-GB', {
+                  timeZone: 'Africa/Freetown',
+                })}
+                {c.alert === 'human'
+                  ? ' · Human requested'
+                  : c.alert
+                    ? ' · Follow-up'
+                    : ''}
               </p>
             </Link>
           ))}

@@ -1,3 +1,4 @@
+import { guarded } from '@/lib/server/api'
 import { metaError } from '@/lib/server/meta-error'
 import { createHmac } from 'node:crypto'
 import { NextRequest } from 'next/server'
@@ -54,7 +55,7 @@ const payload = z.object({
   ),
 })
 
-export async function POST(req: NextRequest) {
+export const POST = guarded(async (req: NextRequest) => {
   const key = process.env.WHATSAPP_APP_SECRET
   if (!key) return new Response(null, { status: 403 })
   const raw = await body(req, 1048576)
@@ -73,6 +74,11 @@ export async function POST(req: NextRequest) {
     for (const entry of data.entry)
       for (const { value } of entry.changes)
         for (const receipt of value.statuses || []) {
+          const known = await q(
+            'SELECT message_id FROM deliveries WHERE message_id=$1',
+            [receipt.id],
+          )
+          if (!known.length) continue
           if (receipt.status === 'failed' && receipt.errors?.length) {
             await q('UPDATE deliveries SET error=$1 WHERE message_id=$2', [
               metaError({ error: receipt.errors[0] }),
@@ -90,4 +96,4 @@ export async function POST(req: NextRequest) {
         }
   })
   return new Response('OK')
-}
+})
