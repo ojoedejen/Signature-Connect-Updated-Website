@@ -17,6 +17,9 @@ const schema = [
     request TEXT NOT NULL DEFAULT '', alert TEXT, alerted_at BIGINT
   )`,
   'CREATE TABLE IF NOT EXISTS chat_intake (chat TEXT PRIMARY KEY REFERENCES chats(id), step TEXT NOT NULL, confirmed INTEGER NOT NULL DEFAULT 0, picked INTEGER NOT NULL DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS chat_interests (chat TEXT NOT NULL REFERENCES chats(id), package TEXT NOT NULL, kind TEXT NOT NULL, mentions INTEGER NOT NULL DEFAULT 1, last_at BIGINT NOT NULL, PRIMARY KEY(chat,package,kind))',
+  'CREATE TABLE IF NOT EXISTS chat_locks (owner TEXT PRIMARY KEY, token TEXT NOT NULL, expires BIGINT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS chat_requests (owner TEXT NOT NULL, request_id TEXT NOT NULL, response TEXT NOT NULL, created BIGINT NOT NULL, PRIMARY KEY(owner,request_id))',
   `CREATE INDEX IF NOT EXISTS pending_chat ON chats(last_at) WHERE alert IS NULL AND phone <> ''`,
   `CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, chat TEXT NOT NULL REFERENCES chats(id), created BIGINT NOT NULL,
@@ -59,6 +62,8 @@ async function setup() {
       connectionString: process.env.DATABASE_URL,
       max: 5,
       connectionTimeoutMillis: 5000,
+      statement_timeout: 8000,
+      idle_in_transaction_session_timeout: 10000,
     })
     db.pool.on('error', () => console.error('Database connection interrupted'))
     const client = await db.pool.connect()
@@ -74,6 +79,8 @@ async function setup() {
       client.release()
     }
   } else {
+    if (process.env.VERCEL === '1')
+      throw Error('Production database is not configured')
     const path = process.env.SQLITE_PATH || '.data/signature.sqlite'
     mkdirSync(dirname(path), { recursive: true })
     db.sqlite = new DatabaseSync(path)
@@ -87,7 +94,10 @@ async function setup() {
 export async function transaction<T>(
   work: (query: Query) => Promise<T>,
 ): Promise<T> {
-  await (db.ready ??= setup().catch((error) => {
+  await (db.ready ??= setup().catch(async (error) => {
+    const failed = db.pool
+    db.pool = undefined
+    if (failed) await failed.end().catch(() => {})
     db.ready = undefined
     throw error
   }))

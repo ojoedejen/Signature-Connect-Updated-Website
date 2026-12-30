@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { MessagesSquare, Send, X } from 'lucide-react'
-import { actions, packages, type Exchange } from '@/lib/chat-data'
+import { actions, answers, packages, type Exchange } from '@/lib/chat-data'
 import { contacts, payment, telHref } from '@/lib/site-data'
 
 function Reply({ text }: { text: string }) {
@@ -41,6 +41,7 @@ export default function Chat() {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [offline, setOffline] = useState(false)
   const [text, setText] = useState('')
   const [messages, setMessages] = useState<Exchange[]>([])
   const [step, setStep] = useState('')
@@ -49,6 +50,7 @@ export default function Chat() {
   const [ai, setAi] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   const log = useRef<HTMLDivElement>(null)
+  const pending = useRef<{ question: string; id: string } | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -61,6 +63,7 @@ export default function Chat() {
         if (!r.ok) throw Error()
         const data = await r.json()
         if (controller.signal.aborted) return
+        setOffline(false)
         setMessages(data.messages || [])
         setStep(data.step || '')
         setStatus(data.status || '')
@@ -68,8 +71,10 @@ export default function Chat() {
         setAi(data.ai)
       })
       .catch(() => {
-        if (!controller.signal.aborted)
+        if (!controller.signal.aborted) {
+          setOffline(true)
           setError('Could not load the conversation. Please try again.')
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setBusy(false)
@@ -89,6 +94,17 @@ export default function Chat() {
   }, [messages, step])
 
   if (pathname.startsWith('/staff')) return null
+  function showInformation(question: string) {
+    setOffline(true)
+    if (step) return
+    const topic = Object.keys(answers).find(
+      (key) => key.toLowerCase() === question.trim().toLowerCase(),
+    )
+    if (topic) {
+      setMessages((old) => [...old, { question, answer: answers[topic] }])
+      setText('')
+    }
+  }
   function close() {
     const node = dialog.current
     if (!node) return
@@ -106,23 +122,30 @@ export default function Chat() {
     if (busy || !question.trim()) return
     setBusy(true)
     setError('')
+    if (pending.current?.question !== question)
+      pending.current = { question, id: crypto.randomUUID() }
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, requestId: pending.current.id }),
       })
       if (!res.ok) {
+        const problem = await res.json().catch(() => null)
+        if (res.status >= 500) showInformation(question)
         setError(
-          res.status === 429
-            ? 'Please wait a minute and try again.'
-            : res.status === 400
-              ? 'Check your phone number and details.'
-              : 'Unable to save. Please try again.',
+          problem?.error ||
+            (res.status === 429
+              ? 'Please wait a minute and try again.'
+              : res.status === 400
+                ? 'Check your phone number and details.'
+                : 'Unable to save. Please try again.'),
         )
         return
       }
       const data = await res.json()
+      setOffline(false)
+      pending.current = null
       setMessages((old) => [
         ...old,
         { question: data.question, answer: data.answer },
@@ -131,6 +154,7 @@ export default function Chat() {
       setStep(data.step || '')
       setStatus(data.status || '')
     } catch {
+      showInformation(question)
       setError('Connection interrupted. Reopen chat to check your message.')
     } finally {
       setBusy(false)
@@ -142,6 +166,7 @@ export default function Chat() {
     try {
       const r = await fetch('/api/chat', { method: 'DELETE' })
       if (!r.ok) throw Error()
+      pending.current = null
       setMessages([])
       setStep('')
       setStatus('')
@@ -194,13 +219,30 @@ export default function Chat() {
               <X />
             </button>
           </div>
-          <p className="text-xs text-body px-4 py-3 border-b">
-            This chat is saved and shared with customer care.
-            {testMode && ' Local test mode sends a hello_world greeting only.'}
-            {ai
-              ? ' An AI model helps match typed questions to our service information.'
-              : ''}
-          </p>
+          {offline ? (
+            <p className="text-xs text-body px-4 py-3 border-b" role="status">
+              Chat is temporarily unavailable. Saving is unconfirmed. You can
+              still check service details or{' '}
+              <a
+                className="text-brand font-semibold underline"
+                href={contacts.installations.whatsapp.href}
+              >
+                contact customer care on WhatsApp
+              </a>
+              .
+            </p>
+          ) : (
+            <p className="text-xs text-body px-4 py-3 border-b">
+              This chat is saved and shared with customer care, including
+              package and upgrade interests. This browser remembers the chat for
+              30 days.
+              {testMode &&
+                ' Local test mode sends a hello_world greeting only.'}
+              {ai
+                ? ' An AI model helps match typed questions to our service information.'
+                : ''}
+            </p>
+          )}
           <>
             <div
               className="chat-log"
@@ -229,26 +271,39 @@ export default function Chat() {
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
-                {(step === 'package'
-                  ? packages
-                  : step === 'confirm'
-                    ? [
-                        'Confirm request',
-                        'Change name',
-                        'Change phone',
-                        'Change location',
-                        'Change package',
-                        'Cancel',
-                      ]
-                    : step
-                      ? ['Cancel']
-                      : actions
+                {(offline && !step
+                  ? [...actions.slice(0, 5), 'Contact']
+                  : step === 'package'
+                    ? packages
+                    : step === 'confirm'
+                      ? [
+                          'Confirm request',
+                          'Change name',
+                          'Change phone',
+                          'Change location',
+                          'Change package',
+                          'Change request',
+                          'Cancel',
+                        ]
+                      : step
+                        ? ['Cancel']
+                        : [
+                            ...actions,
+                            'Compare upgrades',
+                            'Send enquiry',
+                            'Report an issue',
+                            'Request a booking',
+                          ]
                 ).map((action) => (
                   <button
                     className="chat-choice"
                     disabled={busy}
                     key={action}
-                    onClick={() => void send(action)}
+                    onClick={() =>
+                      offline && !step
+                        ? showInformation(action)
+                        : void send(action)
+                    }
                   >
                     {action}
                   </button>

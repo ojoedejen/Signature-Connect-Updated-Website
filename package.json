@@ -10,7 +10,7 @@
     "alerts": "node --env-file-if-exists=.env.local scripts/alerts.mjs",
     "staff:password": "node scripts/staff-password.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/backend.test.ts",
+    "test": "tsx --test tests/backend.test.ts tests/deployment.test.ts",
     "test:browser": "playwright test"
   },
   "dependencies": {

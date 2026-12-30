@@ -191,6 +191,8 @@ export async function sweep() {
   const now = Date.now()
   await transaction(async (q) => {
     await q('DELETE FROM rate_limits WHERE expires<$1', [now])
+    await q('DELETE FROM chat_locks WHERE expires<$1', [now])
+    await q('DELETE FROM chat_requests WHERE created<$1', [now - 86400000])
     await q('DELETE FROM staff_sessions WHERE expires<$1', [now])
     await q(
       "UPDATE deliveries SET state='review',error='Interrupted send' WHERE state='sending' AND retry_at<$1",

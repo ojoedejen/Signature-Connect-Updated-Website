@@ -6,6 +6,7 @@ export const prompts: Record<string, string> = {
   phone: 'Thanks. What phone number can customer care reach you on?',
   location:
     'Got it. Where do you need service? A town or neighbourhood is enough.',
+  request: 'What would you like customer care to help with?',
   package: 'Which package are you interested in? You can choose Unsure.',
 }
 export function next(chat: Chat, picked: number) {
@@ -27,6 +28,7 @@ export function summary(chat: Chat) {
     'Location — ' + chat.location,
     'Package — ' + chat.package,
     'Request — ' + chat.request,
+    'The team will receive a short alert and a secure link to this full conversation. Booking and upgrade requests require staff confirmation.',
     'Choose Confirm request to continue, or choose a detail to change.',
   ].join('\n')
 }
@@ -71,7 +73,9 @@ export async function intake(
       step = ''
       send = true
       reply = ''
-    } else if (/^change (name|phone|location|package)$/i.test(question)) {
+    } else if (
+      /^change (name|phone|location|package|request)$/i.test(question)
+    ) {
       step = question.split(' ')[1].toLowerCase()
       reply = 'What should I change your ' + step + ' to?'
     } else {
@@ -87,7 +91,9 @@ export async function intake(
           /^\d{7,15}$/.test(value.replace(/\D/g, ''))
         : step === 'package'
           ? !!resolvePackage(value)
-          : value.length > 0 && value.length <= (step === 'name' ? 80 : 160)
+          : value.length > 0 &&
+            value.length <=
+              (step === 'name' ? 80 : step === 'request' ? 500 : 160)
     if (!valid)
       reply =
         step === 'phone'
