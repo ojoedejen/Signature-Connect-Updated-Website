@@ -18,7 +18,7 @@ export const POST = guarded(async (req: NextRequest) => {
   const input = new URLSearchParams(raw.toString())
   const prev = req.cookies.get('staff')?.value
   const redirect = (path: string) =>
-    NextResponse.redirect(new URL(path, process.env.APP_URL || req.url), 303)
+    NextResponse.redirect(new URL(path, req.headers.get('origin')!), 303)
   if (input.get('action') === 'logout') {
     if (prev)
       await query('DELETE FROM staff_sessions WHERE token=$1', [

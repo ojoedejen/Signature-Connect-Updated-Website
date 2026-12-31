@@ -26,6 +26,16 @@ export function sameSite(req: NextRequest) {
   const origin = req.headers.get('origin')
   if (req.headers.get('sec-fetch-site') === 'cross-site') return false
   const expected = new URL(process.env.APP_URL || req.url)
+  if (process.env.APP_URL && process.env.VERCEL_ENV === 'production') {
+    const allowedOrigins = (process.env.ADDITIONAL_SITE_ORIGINS || '')
+      .split(',')
+      .map((value) => value.trim())
+    return (
+      !!origin &&
+      origin === 'https://' + req.headers.get('host') &&
+      (origin === expected.origin || allowedOrigins.includes(origin))
+    )
+  }
   return (
     origin === expected.origin ||
     (!process.env.APP_URL &&
