@@ -462,6 +462,30 @@ test('origin and rate limits', async () => {
   for (let i = 0; i < 31; i++) await post('Pay')
   assert.equal((await post('Pay')).status, 429)
 })
+test('production chat and staff accept only matching approved public hosts', async () => {
+  const { sameSite } = await import('../lib/server/security')
+  const previous = { ...process.env }
+  try {
+    process.env.VERCEL_ENV = 'production'
+    process.env.ADDITIONAL_SITE_ORIGINS = 'https://www.example.test'
+    const check = (host: string, origin = 'https://' + host) =>
+      sameSite(
+        new NextRequest('https://internal.test/api/chat', {
+          headers: { host, origin },
+        }),
+      )
+    assert.ok(check('example.test'))
+    assert.ok(check('www.example.test'))
+    assert.ok(!check('unrelated.test'))
+    assert.ok(!check('example.test', 'https://www.example.test'))
+    assert.ok(!check('www.example.test', 'http://www.example.test'))
+  } finally {
+    for (const k of ['VERCEL_ENV', 'ADDITIONAL_SITE_ORIGINS']) {
+      if (previous[k] === undefined) delete process.env[k]
+      else process.env[k] = previous[k]
+    }
+  }
+})
 test('upgrade interest is explicit, staff gets the whole conversation, no automatic alert', async () => {
   const first = await post(
     'I am interested in upgrading from Nex Access to Nex Plus',
