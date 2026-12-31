@@ -36,6 +36,10 @@ export async function answer(
   const named = mentionedPackages(question)[0]
   if (named && answers[named])
     return 'Here’s what’s included.\n' + answers[named]
+  if (/\b(4k|online gaming|hd streaming)\b/i.test(question))
+    return answers['Nex Plus']
+  if (/\b(video calls?|video conferenc(?:es?|ing))\b/i.test(question))
+    return answers['Nex Business Lite']
   if (/\b(cheap|cheapest|budget|700)\b/i.test(question))
     return answers['Nex Access']
   if (/\b(home|residential)\b/i.test(question))
@@ -124,7 +128,8 @@ export async function answer(
     [/pause|away/, 'Pause Service'],
     [/trial|prepaid|postpaid/, 'Offers'],
     [/package|plan|fiber/, 'Packages'],
-    [/contact|address|office|email/, 'Contact'],
+    [/contact|address|office location|where.*office|email/, 'Contact'],
+    [/office|workplace|company/, 'Nex Business Lite'],
     [/support/, 'Support'],
   ] as const)
     if (pattern.test(q)) return answers[key]

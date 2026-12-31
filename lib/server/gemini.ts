@@ -68,6 +68,9 @@ export async function geminiAnswer(question: string, context: string) {
             ...(model === 'gemini-2.5-flash'
               ? { thinkingConfig: { thinkingBudget: 0 } }
               : {}),
+            ...(model === 'gemini-3.5-flash-lite'
+              ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } }
+              : {}),
             temperature: 0.1,
             maxOutputTokens: 512,
             responseMimeType: 'application/json',
