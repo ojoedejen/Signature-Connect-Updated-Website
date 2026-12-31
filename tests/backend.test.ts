@@ -428,6 +428,12 @@ test('simple questions, contextual follow-up and bounded Gemini/OpenAI answers',
   assert.match(await answer('What is its speed?', 'Nex Plus'), /80 Mbps/)
   assert.match(await answer('What is the cheapest plan?'), /700/)
   assert.equal(await answer('Starlink speed'), answers.Unknown)
+  assert.match(
+    await answer('Which options work for an office with daily video calls?'),
+    /Nex Business Lite/,
+  )
+  assert.match(await answer('Which home plan is optimized for 4K?'), /Nex Plus/)
+  assert.match(await answer('Where is your office?'), /92 Regent Road/)
   process.env.AI_API_KEY = fixture()
   assert.match(await answer('How do I settle a bill?'), /715/)
   model = '{"keys":["not a real response"]}'
